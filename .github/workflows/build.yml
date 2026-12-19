@@ -1,0 +1,81 @@
+name: Kodehavn bauen
+
+# Nur von Hand oder bei einem Versions-Tag: In privaten Repos zählen
+# Windows- und vor allem macOS-Läufe stärker gegen die freien Minuten.
+on:
+  workflow_dispatch:
+    inputs:
+      macos:
+        description: "Auch für macOS bauen"
+        type: boolean
+        default: false
+      linux:
+        description: "Auch für Linux bauen"
+        type: boolean
+        default: false
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps: &steps
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: "24.22.3"
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.13"
+      - name: Linux-Bibliotheken
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libxkbfile-dev libsecret-1-dev xvfb
+      - name: Abhängigkeiten
+        shell: bash
+        run: yarn --frozen-lockfile --network-timeout 600000
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Bauen und verpacken
+        shell: bash
+        run: |
+          yarn build:extensions
+          yarn download:plugins
+          yarn electron build:prod
+          yarn electron package
+        env:
+          NODE_OPTIONS: --max_old_space_size=4096
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Starttest
+        shell: bash
+        run: |
+          cd applications/electron/dist
+          case "$RUNNER_OS" in
+            Windows) node ../../../scripts/smoke-test.mjs win-unpacked/Kodehavn.exe ;;
+            macOS) node ../../../scripts/smoke-test.mjs mac*/Kodehavn.app/Contents/MacOS/Kodehavn ;;
+            Linux) xvfb-run -a node ../../../scripts/smoke-test.mjs linux-unpacked/kodehavn-electron-app ;;
+          esac
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: Kodehavn-${{ runner.os }}
+          path: |
+            applications/electron/dist/*.exe
+            applications/electron/dist/*.dmg
+            applications/electron/dist/*.AppImage
+            applications/electron/dist/*.deb
+          retention-days: 14
+
+  macos:
+    if: inputs.macos || github.ref_type == 'tag'
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps: *steps
+
+  linux:
+    if: inputs.linux || github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps: *steps

@@ -1,0 +1,11 @@
+node_modules/
+.browser_modules/
+dist/
+lib/
+src-gen/
+gen-esbuild.*.mjs
+/plugins/
+*.tsbuildinfo
+*.log
+.env*
+.DS_Store

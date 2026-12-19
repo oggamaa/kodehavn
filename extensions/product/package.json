@@ -1,0 +1,43 @@
+{
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "Kodehavn contributors",
+  "homepage": "https://github.com/OGM-YT/kodehavn",
+  "name": "kodehavn-product-ext",
+  "description": "Kodehavn: Name, Startseite, Grundeinstellungen",
+  "type": "module",
+  "dependencies": {
+    "@theia/core": "1.78.0",
+    "@theia/getting-started": "1.78.0",
+    "@theia/workspace": "1.78.0"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3"
+  },
+  "theiaExtensions": [
+    {
+      "frontend": "lib/browser/product-frontend-module"
+    }
+  ],
+  "keywords": [
+    "theia-extension"
+  ],
+  "files": [
+    "lib",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    "./lib/*.js": "./lib/*.js",
+    "./lib/*": "./lib/*.js",
+    "./*": "./*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OGM-YT/kodehavn.git"
+  }
+}

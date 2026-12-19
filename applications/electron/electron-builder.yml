@@ -1,0 +1,47 @@
+appId: dev.kodehavn.app
+productName: Kodehavn
+copyright: Copyright © 2026 Kodehavn contributors
+electronDist: ../../node_modules/electron/dist
+electronVersion: 45.4.1
+publish: null
+asar: true
+asarUnpack:
+  - "**/lib/backend/native/**"
+  - "**/lib/backend/shell-integrations/**"
+  - "**/lib/prebuilds/**"
+nodeGypRebuild: false
+npmRebuild: false
+directories:
+  buildResources: resources
+files:
+  - src-gen
+  - lib
+  - scripts
+  - resources/icon.png
+  - "!**node_modules/**"
+extraResources:
+  - from: ../../plugins
+    to: app/plugins
+win:
+  icon: resources/icon.ico
+  target: [nsis]
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  artifactName: Kodehavn-Setup-${version}.${ext}
+mac:
+  icon: resources/icon.icns
+  category: public.app-category.developer-tools
+  # Ad-hoc-Signatur: noch kein Apple-Entwicklerkonto vorhanden
+  identity: "-"
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  target: [dmg]
+  artifactName: Kodehavn-${version}-${arch}.${ext}
+linux:
+  icon: resources/icon.png
+  category: Development
+  maintainer: Kodehavn contributors
+  target: [AppImage, deb]
+  artifactName: Kodehavn-${version}.${ext}

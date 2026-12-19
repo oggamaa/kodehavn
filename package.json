@@ -1,0 +1,58 @@
+{
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "Kodehavn contributors",
+  "homepage": "https://github.com/OGM-YT/kodehavn",
+  "name": "kodehavn",
+  "engines": {
+    "node": ">=24",
+    "yarn": ">=1.7.0 <2"
+  },
+  "devDependencies": {
+    "@theia/cli": "1.78.0",
+    "node-gyp": "^11.5.0",
+    "typescript": "~5.9.3"
+  },
+  "scripts": {
+    "build:extensions": "yarn --cwd extensions/product build",
+    "download:plugins": "theia download:plugins --rate-limit=15 --parallel=false",
+    "browser": "yarn --cwd applications/browser",
+    "electron": "yarn --cwd applications/electron",
+    "postinstall": "theia-patch"
+  },
+  "theiaPluginsDir": "plugins",
+  "theiaPlugins": {
+    "vscode-builtin-extensions": "https://github.com/eclipse-theia/vscode-builtin-extensions/releases/download/1.108.2/vscode-builtin-extensions-1.108.2.tar.gz",
+    "MS-CEINTL.vscode-language-pack-de": "https://open-vsx.org/api/MS-CEINTL/vscode-language-pack-de/1.108.0/file/MS-CEINTL.vscode-language-pack-de-1.108.0.vsix"
+  },
+  "theiaPluginsExcludeIds": [
+    "ms-vscode.js-debug-companion",
+    "vscode.extension-editing",
+    "vscode.microsoft-authentication"
+  ],
+  "workspaces": [
+    "applications/*",
+    "extensions/*"
+  ],
+  "resolutions": {
+    "@types/puppeteer": "^5.4.7",
+    "**/yauzl": "^3.3.1",
+    "**/@tootallnate/once": "^2.0.1",
+    "**/adm-zip": "^0.6.1",
+    "**/axios": "^1.20.0",
+    "**/basic-ftp": "^6.2.4",
+    "**/cross-spawn": "^7.0.6",
+    "**/dompurify": "^3.4.17",
+    "**/follow-redirects": "^1.16.2",
+    "**/serialize-javascript": "^7.1.3",
+    "**/smol-toml": "^1.9.1",
+    "**/tmp": "^0.2.7",
+    "**/tar": "^7.5.22",
+    "**/uuid": "^14.0.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OGM-YT/kodehavn.git"
+  }
+}
