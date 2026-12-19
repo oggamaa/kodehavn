@@ -67,3 +67,7 @@
 .kh-tour-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .kh-tour-card footer { display: flex; align-items: center; gap: 8px; margin-top: 24px; }
 .kh-tour-card footer span { flex: 1; color: var(--theia-descriptionForeground); font-size: 12px; }
+
+/* Messages: only the first button is the recommended one */
+.theia-notification-buttons .theia-button:not(:first-child) { color: var(--theia-secondaryButton-foreground); background: var(--theia-secondaryButton-background); }
+.theia-notification-buttons .theia-button:not(:first-child):hover { background: var(--theia-secondaryButton-hoverBackground); }
