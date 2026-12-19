@@ -3,12 +3,8 @@ name: Build
 on:
   workflow_dispatch:
     inputs:
-      macos:
-        description: "Also build for macOS"
-        type: boolean
-        default: false
-      linux:
-        description: "Also build for Linux"
+      release:
+        description: "Publish this version as a release"
         type: boolean
         default: false
   push:
@@ -81,19 +77,17 @@ jobs:
           retention-days: 14
 
   macos:
-    if: inputs.macos || (github.ref_type == 'tag' && !github.event.repository.private)
     runs-on: macos-15
     timeout-minutes: 60
     steps: *steps
 
   linux:
-    if: inputs.linux || (github.ref_type == 'tag' && !github.event.repository.private)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps: *steps
 
   release:
-    if: ${{ github.ref_type == 'tag' && !cancelled() && needs.windows.result == 'success' && needs.macos.result != 'failure' && needs.linux.result != 'failure' }}
+    if: inputs.release || github.ref_type == 'tag'
     needs: [windows, macos, linux]
     runs-on: ubuntu-24.04
     permissions:
@@ -105,10 +99,11 @@ jobs:
           path: files
           merge-multiple: true
       - run: |
-          awk -v v="${GITHUB_REF_NAME#v}" '/^## /{on=($2==v);next} on' CHANGELOG.md > notes.md
+          version=$(node -p "require('./applications/electron/package.json').version")
+          awk -v v="$version" '/^## /{on=($2==v);next} on' CHANGELOG.md > notes.md
           test -s notes.md
-          gh release create "$GITHUB_REF_NAME" files/* --draft --notes-file notes.md --title "Kodehavn ${GITHUB_REF_NAME#v}"
-          gh release edit "$GITHUB_REF_NAME" --draft=false --latest
+          gh release create "v$version" files/* --draft --target "$GITHUB_SHA" --notes-file notes.md --title "Kodehavn $version"
+          gh release edit "v$version" --draft=false --latest
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

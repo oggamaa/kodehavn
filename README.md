@@ -83,7 +83,7 @@ yarn download:plugins
 
 1. Raise `version` in all four `package.json` files, and the `kodehavn-product-ext` version in both applications.
 2. Describe the changes in [CHANGELOG.md](CHANGELOG.md). That text becomes the release notes.
-3. Commit, then push a matching tag such as `v0.3.0`.
+3. Commit to `main`, open **Actions > Build > Run workflow**, tick **Publish this version as a release** and run it.
 
 GitHub Actions builds and tests the app, then publishes the release.
 
