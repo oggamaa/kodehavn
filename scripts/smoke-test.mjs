@@ -33,7 +33,7 @@ async function welcomeVisible() {
             const socket = new WebSocket(page.webSocketDebuggerUrl);
             socket.onerror = reject;
             socket.onopen = () => socket.send(JSON.stringify({
-                id: 1, method: 'Runtime.evaluate', params: { expression: '!!document.querySelector(".kh-welcome .kh-action")' }
+                id: 1, method: 'Runtime.evaluate', params: { expression: '!!document.querySelector(".kh-welcome .kh-card")' }
             }));
             socket.onmessage = event => {
                 socket.close();

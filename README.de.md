@@ -7,13 +7,15 @@ Kodehavn ist Dänisch für „Code-Hafen“: ein Ort, an dem du programmierst, m
 <p align="center"><img src="docs/images/screenshot.png" alt="Kodehavn mit Projekt, offener Datei und KI-Chat" width="100%"></p>
 
 > [!WARNING]
-> Kodehavn ist bei Version 0.1.0 und noch nicht für den produktiven Einsatz gedacht.
+> Kodehavn ist bei Version 0.2.0 und noch nicht für den produktiven Einsatz gedacht.
 
 ## Funktionen
 
 **Schon drin**
 
-- Editor mit Workspaces: Offene Dateien sind beim nächsten Mal wieder da
+- Benannte Workspaces mit einem oder mehreren Projektordnern; offene Dateien sind beim nächsten Mal wieder da
+- Kurze Tour beim ersten Start
+- Kodehavn Glass, ein modernes eigenes Design
 - KI-Chat für Claude, OpenAI, Gemini und lokale Modelle über Ollama
 - Git, Terminal, Suche und Debugging
 - Unterstützung für VS-Code-Erweiterungen aus [Open VSX](https://open-vsx.org)

@@ -13,13 +13,15 @@ Kodehavn is Danish for "code harbour": one place to write code, work with an AI 
 <p align="center"><img src="docs/images/screenshot.png" alt="Kodehavn with a project, an open file and the AI chat" width="100%"></p>
 
 > [!WARNING]
-> Kodehavn is at version 0.1.0 and not ready for production use.
+> Kodehavn is at version 0.2.0 and not ready for production use.
 
 ## Features
 
 **Included today**
 
-- Editor with workspaces: your open files are back when you return
+- Named workspaces with one or more project folders; your open files are back when you return
+- A short tour on first start
+- Kodehavn Glass, a modern theme of its own
 - AI chat for Claude, OpenAI, Gemini and local models through Ollama
 - Git, terminal, search and debugging
 - Support for VS Code extensions from [Open VSX](https://open-vsx.org)

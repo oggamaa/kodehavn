@@ -3,11 +3,19 @@ import '../../src/browser/style/index.css';
 
 import { ChatWelcomeMessageProvider } from '@theia/ai-chat-ui/lib/browser/chat-tree-view';
 import { ChatSessionsWelcomeMessageProvider } from '@theia/ai-ide/lib/browser/chat-sessions-welcome-message-provider';
-import { WidgetFactory } from '@theia/core/lib/browser';
+import { FrontendApplicationContribution, WidgetFactory } from '@theia/core/lib/browser';
+import { CommandContribution } from '@theia/core/lib/common/command';
+import { MenuContribution } from '@theia/core/lib/common/menu';
+import { PreferenceContribution } from '@theia/core/lib/common/preferences';
 import { ContainerModule } from '@theia/core/shared/inversify';
 import { GettingStartedWidget } from '@theia/getting-started/lib/browser/getting-started-widget';
 import { KodehavnChatWelcome } from './kodehavn-chat-welcome.js';
 import { KodehavnWelcomeWidget } from './kodehavn-welcome-widget.js';
+import { OnboardingContribution } from './onboarding/onboarding-contribution.js';
+import { onboardingPreferences } from './onboarding/onboarding-preferences.js';
+import { KodehavnThemeContribution } from './theme/kodehavn-theme-contribution.js';
+import { KodehavnWorkspaceContribution } from './workspaces/workspace-contribution.js';
+import { WorkspaceStore } from './workspaces/workspace-store.js';
 
 export default new ContainerModule((bind, unbind) => {
     bind(KodehavnWelcomeWidget).toSelf();
@@ -16,7 +24,19 @@ export default new ContainerModule((bind, unbind) => {
         createWidget: () => context.container.get(KodehavnWelcomeWidget)
     })).inSingletonScope();
 
-    // Theia bindet hier zwei Anbieter. Nur der erste wird ersetzt, der zweite bleibt.
+    bind(KodehavnThemeContribution).toSelf().inSingletonScope();
+    bind(FrontendApplicationContribution).toService(KodehavnThemeContribution);
+
+    bind(WorkspaceStore).toSelf().inSingletonScope();
+    bind(PreferenceContribution).toConstantValue({ schema: onboardingPreferences });
+    for (const contribution of [KodehavnWorkspaceContribution, OnboardingContribution]) {
+        bind(contribution).toSelf().inSingletonScope();
+        bind(CommandContribution).toService(contribution);
+        bind(MenuContribution).toService(contribution);
+        bind(FrontendApplicationContribution).toService(contribution);
+    }
+
+    // Theia binds two providers here. Only the first one is replaced.
     unbind(ChatWelcomeMessageProvider);
     bind(ChatWelcomeMessageProvider).to(KodehavnChatWelcome).inSingletonScope();
     bind(ChatWelcomeMessageProvider).to(ChatSessionsWelcomeMessageProvider).inSingletonScope();

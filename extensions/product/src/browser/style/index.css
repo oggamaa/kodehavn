@@ -1,21 +1,69 @@
-.kh-welcome { box-sizing: border-box; max-width: 780px; margin: 0 auto; padding: 48px 24px 32px; }
+@import './glass.css';
+
+.kh-logo { width: 56px; height: 56px; flex: none; background: url('./icon.svg') center / contain no-repeat; }
+
+/* Start page */
+.kh-welcome { box-sizing: border-box; max-width: 860px; margin: 0 auto; padding: 48px 24px 32px; }
 .kh-header { display: flex; align-items: center; gap: 16px; margin-bottom: 32px; }
 .kh-header h1 { margin: 0; font-size: 28px; font-weight: 600; line-height: 1.2; }
 .kh-header p { margin: 4px 0 0; color: var(--theia-descriptionForeground); }
-.kh-logo { width: 56px; height: 56px; flex: none; background: url('./icon.svg') center / contain no-repeat; }
-.kh-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 32px; }
-.kh-action {
-  display: grid; grid-template-columns: 24px 1fr; column-gap: 12px; row-gap: 4px; align-items: center; align-content: start;
-  padding: 16px; text-align: left; cursor: pointer; font-family: inherit;
+.kh-welcome section { margin-bottom: 32px; }
+.kh-welcome h2 { margin: 0 0 12px; font-size: 15px; font-weight: 600; }
+.kh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.kh-grid-pairs { grid-template-columns: repeat(auto-fit, minmax(max(250px, 40%), 1fr)); }
+.kh-card {
+  box-sizing: border-box; width: 100%; height: 100%; min-height: 76px;
+  display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 12px; row-gap: 4px; align-items: center; align-content: center;
+  padding: 14px 16px; text-align: left; cursor: pointer; font-family: inherit;
   color: var(--theia-foreground); background: var(--theia-editorWidget-background);
-  border: 1px solid var(--theia-widget-border, var(--theia-contrastBorder, transparent)); border-radius: 6px;
+  border: 1px solid var(--theia-widget-border, transparent); border-radius: 12px;
 }
-.kh-action:hover { background: var(--theia-list-hoverBackground); }
-.kh-action:focus-visible { outline: 2px solid var(--theia-focusBorder); outline-offset: 1px; }
-.kh-action .codicon { font-size: 20px; color: #ff7a45; }
-.kh-action-title { font-size: 14px; font-weight: 600; }
-.kh-action-detail { grid-column: 2; font-size: 12px; line-height: 1.4; color: var(--theia-descriptionForeground); }
-.kh-preferences { margin-top: 24px; }
+.kh-card:hover:enabled { background: var(--theia-list-hoverBackground); }
+.kh-card:focus-visible, .kh-workspace-tools button:focus-visible, .kh-folders button:focus-visible { outline: 2px solid var(--theia-focusBorder); outline-offset: 1px; }
+.kh-card:disabled { cursor: default; }
+.kh-card .codicon { font-size: 20px; color: #ff7a45; }
+.kh-card-title { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kh-card-detail { grid-column: 2; font-size: 12px; line-height: 1.4; color: var(--theia-descriptionForeground); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.kh-card-new { border-style: dashed; background: transparent; }
+.kh-workspace { position: relative; }
+.kh-workspace .kh-card { padding-right: 76px; }
+.kh-workspace-tools { position: absolute; top: 10px; right: 10px; display: flex; gap: 2px; }
+.kh-workspace-tools button, .kh-folders button {
+  width: 28px; height: 28px; display: grid; place-items: center; padding: 0; cursor: pointer;
+  color: var(--theia-descriptionForeground); background: none; border: 0; border-radius: 6px;
+}
+.kh-workspace-tools button:hover, .kh-folders button:hover { color: var(--theia-foreground); background: var(--theia-list-hoverBackground); }
+
+/* New workspace dialog */
+.kh-workspace-dialog .dialogBlock { width: min(480px, 92vw); }
+.lm-Widget.dialogOverlay .dialogContent .kh-form { display: flex; flex-direction: column; gap: 8px; white-space: normal; }
+.kh-form label, .kh-form-label { font-weight: 600; }
+.kh-form input { margin-bottom: 8px; }
+.kh-form p { margin: 0; line-height: 1.5; color: var(--theia-descriptionForeground); overflow-wrap: anywhere; }
+.kh-form > .theia-button { align-self: flex-start; margin: 4px 0 0; }
+.kh-folders { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 180px; overflow-y: auto; }
+.kh-folders li { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.kh-folders li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Chat without an AI */
 .kh-chat-setup { text-align: center; box-sizing: border-box; padding: 0 16px; }
 .kh-chat-setup p { line-height: 1.5; color: var(--theia-descriptionForeground); }
 .kh-chat-setup .theia-button { margin: 12px 0 0; }
+
+/* Tour */
+.kh-tour { position: fixed; inset: 0; z-index: 6000; color: var(--theia-foreground); font-size: 13px; }
+.kh-tour-shade { position: absolute; inset: 0; background: rgba(3, 13, 20, 0.62); }
+.kh-tour-spot { position: absolute; border-radius: 12px; border: 2px solid #ff7a45; box-sizing: border-box; box-shadow: 0 0 0 200vmax rgba(3, 13, 20, 0.62); }
+.kh-tour-card {
+  position: absolute; box-sizing: border-box; padding: 24px; border-radius: 16px;
+  background: var(--theia-editorWidget-background); border: 1px solid var(--theia-widget-border, transparent); box-shadow: 0 16px 48px var(--theia-widget-shadow);
+}
+.kh-tour-card .kh-logo { margin-bottom: 16px; }
+.kh-tour-card h2 { margin: 0 0 8px; font-size: 20px; font-weight: 600; line-height: 1.3; }
+.kh-tour-card p { margin: 0; font-size: 14px; line-height: 1.55; }
+.kh-tour-card ul { margin: 12px 0 0; padding-left: 18px; line-height: 1.55; color: var(--theia-descriptionForeground); }
+.kh-tour-card li + li { margin-top: 6px; }
+.kh-tour-card .theia-button { margin: 0; min-width: 0; }
+.kh-tour-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.kh-tour-card footer { display: flex; align-items: center; gap: 8px; margin-top: 24px; }
+.kh-tour-card footer span { flex: 1; color: var(--theia-descriptionForeground); font-size: 12px; }
