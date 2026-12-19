@@ -3,7 +3,11 @@ productName: Kodehavn
 copyright: Copyright © 2026 Kodehavn contributors
 electronDist: ../../node_modules/electron/dist
 electronVersion: 45.4.1
-publish: null
+# Legt fest, wo die App nach Updates sucht. Hochgeladen wird nur im Release-Job auf GitHub.
+publish:
+  provider: github
+  owner: oggamaa
+  repo: kodehavn
 asar: true
 asarUnpack:
   - "**/lib/backend/native/**"

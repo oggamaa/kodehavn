@@ -59,6 +59,17 @@ jobs:
             macOS) node ../../../scripts/smoke-test.mjs mac*/Kodehavn.app/Contents/MacOS/Kodehavn ;;
             Linux) xvfb-run -a node ../../../scripts/smoke-test.mjs linux-unpacked/kodehavn-electron-app ;;
           esac
+      - name: Update-Test
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          cd applications/electron
+          npx electron-builder --publish never -c.extraMetadata.version=99.0.0 -c.directories.output=dist-next
+          node ../../scripts/update-test.mjs dist dist-next 99.0.0
+      - name: Tag und Version vergleichen
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./applications/electron/package.json').version")"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: Kodehavn-${{ runner.os }}
@@ -67,16 +78,38 @@ jobs:
             applications/electron/dist/*.dmg
             applications/electron/dist/*.AppImage
             applications/electron/dist/*.deb
+            applications/electron/dist/*.blockmap
+            applications/electron/dist/latest*.yml
           retention-days: 14
 
   macos:
-    if: inputs.macos || github.ref_type == 'tag'
+    if: inputs.macos || (github.ref_type == 'tag' && !github.event.repository.private)
     runs-on: macos-15
     timeout-minutes: 60
     steps: *steps
 
   linux:
-    if: inputs.linux || github.ref_type == 'tag'
+    if: inputs.linux || (github.ref_type == 'tag' && !github.event.repository.private)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps: *steps
+
+  # Ein Tag wie v0.3.0 veröffentlicht ein Release. Installierte Apps finden es und aktualisieren sich.
+  release:
+    if: ${{ github.ref_type == 'tag' && !cancelled() && needs.windows.result == 'success' && needs.macos.result != 'failure' && needs.linux.result != 'failure' }}
+    needs: [windows, macos, linux]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          path: files
+          merge-multiple: true
+      # Erst als Entwurf hochladen, damit keine App ein halbfertiges Release sieht.
+      - run: |
+          gh release create "$GITHUB_REF_NAME" files/* --draft --generate-notes --title "Kodehavn ${GITHUB_REF_NAME#v}"
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

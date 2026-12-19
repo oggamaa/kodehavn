@@ -9,3 +9,4 @@ gen-esbuild.*.mjs
 *.log
 .env*
 .DS_Store
+dist-next/

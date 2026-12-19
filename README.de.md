@@ -7,13 +7,14 @@ Kodehavn ist Dänisch für „Code-Hafen“: ein Ort, an dem du programmierst, m
 <p align="center"><img src="docs/images/screenshot.png" alt="Kodehavn mit Projekt, offener Datei und KI-Chat" width="100%"></p>
 
 > [!WARNING]
-> Kodehavn ist bei Version 0.2.0 und noch nicht für den produktiven Einsatz gedacht.
+> Kodehavn ist bei Version 0.3.0 und noch nicht für den produktiven Einsatz gedacht.
 
 ## Funktionen
 
 **Schon drin**
 
 - Benannte Workspaces mit einem oder mehreren Projektordnern; offene Dateien sind beim nächsten Mal wieder da
+- Automatische Updates über GitHub-Releases
 - Kurze Tour beim ersten Start
 - Kodehavn Glass, ein modernes eigenes Design
 - KI-Chat für Claude, OpenAI, Gemini und lokale Modelle über Ollama
@@ -49,6 +50,10 @@ yarn download:plugins
 
 > [!CAUTION]
 > Die Server-Version hat noch keinen Login. Wer sie erreicht, hat ein Terminal auf dem Rechner. Betreibe sie nur auf `127.0.0.1`.
+
+## Version veröffentlichen
+
+`version` in allen vier `package.json` erhöhen, committen und einen passenden Tag wie `v0.3.0` pushen. GitHub Actions baut und testet die App und veröffentlicht das Release. Installierte Versionen finden es und aktualisieren sich beim nächsten Neustart.
 
 ## Lizenz
 

@@ -13,13 +13,14 @@ Kodehavn is Danish for "code harbour": one place to write code, work with an AI 
 <p align="center"><img src="docs/images/screenshot.png" alt="Kodehavn with a project, an open file and the AI chat" width="100%"></p>
 
 > [!WARNING]
-> Kodehavn is at version 0.2.0 and not ready for production use.
+> Kodehavn is at version 0.3.0 and not ready for production use.
 
 ## Features
 
 **Included today**
 
 - Named workspaces with one or more project folders; your open files are back when you return
+- Automatic updates from GitHub Releases
 - A short tour on first start
 - Kodehavn Glass, a modern theme of its own
 - AI chat for Claude, OpenAI, Gemini and local models through Ollama
@@ -63,6 +64,10 @@ yarn download:plugins
 | `extensions/product` | Kodehavn's own code, shared by both versions |
 | `applications/electron` | Desktop version |
 | `applications/browser` | Server version |
+
+## Releasing a version
+
+Raise `version` in all four `package.json` files, commit, then push a matching tag such as `v0.3.0`. GitHub Actions builds and tests the app and publishes the release. Installed copies find it and update at the next restart.
 
 ## License
 

@@ -17,5 +17,5 @@ body:
     id: version
     attributes:
       label: Kodehavn version and operating system
-      placeholder: 0.2.0, Windows 11
+      placeholder: 0.3.0, Windows 11
     validations: { required: true }
