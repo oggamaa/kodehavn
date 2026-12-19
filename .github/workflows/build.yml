@@ -1,6 +1,6 @@
 name: Kodehavn bauen
 
-# Nur von Hand oder bei einem Versions-Tag: In privaten Repos zählen
+# Nur von Hand, bei einem Versions-Tag oder auf build/-Branches (nur Windows): In privaten Repos zählen
 # Windows- und vor allem macOS-Läufe stärker gegen die freien Minuten.
 on:
   workflow_dispatch:
@@ -15,6 +15,7 @@ on:
         default: false
   push:
     tags: ["v*"]
+    branches: ["build/**"]
 
 permissions:
   contents: read

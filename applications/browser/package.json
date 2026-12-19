@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "license": "Apache-2.0",
   "author": "Kodehavn contributors",
-  "homepage": "https://github.com/OGM-YT/kodehavn",
+  "homepage": "https://github.com/oggamaa/kodehavn",
   "name": "kodehavn-browser-app",
   "description": "Kodehavn Server-Version",
   "engines": {
@@ -106,6 +106,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OGM-YT/kodehavn.git"
+    "url": "git+https://github.com/oggamaa/kodehavn.git"
   }
 }
