@@ -1,39 +1,67 @@
-# Kodehavn
+<p align="center"><img src="docs/images/banner.png" alt="Kodehavn: the open-source code editor with AI, on your desktop and your own server" width="100%"></p>
 
-Code-Editor mit KI-Chat, Workspaces, Git und (bald) sicherem Deployment.
-Läuft als Programm auf dem PC und als Web-Version auf dem eigenen Server.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0F2A3D" alt="License: Apache 2.0"></a>
+  <img src="https://img.shields.io/badge/status-early%20development-FF7A45" alt="Status: early development">
+  <img src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-0F2A3D" alt="Platforms: Windows, macOS, Linux">
+</p>
 
-**Stand: 0.1.0, Fundament. Noch nicht für den produktiven Einsatz.**
+<p align="center"><b>English</b> · <a href="README.de.md">Deutsch</a></p>
 
-## Aufbau
+Kodehavn is Danish for "code harbour": one place to write code, work with an AI and, soon, ship the result to your own servers. Use it as a desktop app, or run it on your server and open it in the browser.
 
-| Ordner | Inhalt |
-|---|---|
-| `extensions/product` | Eigener Kodehavn-Code, gemeinsam für beide Versionen |
-| `applications/electron` | PC-Version (Windows, macOS, Linux) |
-| `applications/browser` | Server-Version |
+<p align="center"><img src="docs/images/screenshot.png" alt="Kodehavn with a project, an open file and the AI chat" width="100%"></p>
 
-## Entwickeln
+> [!WARNING]
+> Kodehavn is at version 0.1.0 and not ready for production use.
 
-Benötigt Node.js 24, Yarn 1, Python 3 und einen C++-Compiler.
+## Features
+
+**Included today**
+
+- Editor with workspaces: your open files are back when you return
+- AI chat for Claude, OpenAI, Gemini and local models through Ollama
+- Git, terminal, search and debugging
+- Support for VS Code extensions from [Open VSX](https://open-vsx.org)
+
+**Planned**
+
+- [ ] GitHub buttons for branches, pushes and pull requests
+- [ ] SSH and SFTP, with an encrypted vault the AI never sees into
+- [ ] AI deployment with approval, automatic backup and rollback
+- [ ] Runbooks, staging and DNS setup
+- [ ] Server version with login and two-factor authentication
+- [ ] Teams, roles and cost limits per workspace
+- [ ] Phone and tablet access
+
+## Build from source
+
+You need Node.js 24, Yarn 1, Python 3 and a C++ compiler. On Debian or Ubuntu, also install `libxkbfile-dev` and `libsecret-1-dev`.
 
 ```bash
+git clone https://github.com/oggamaa/kodehavn.git
+cd kodehavn
 yarn
 yarn build:extensions
 yarn download:plugins
-
-yarn electron build && yarn electron start   # PC-Version
-yarn browser build && yarn browser start     # Server-Version: http://127.0.0.1:3000
 ```
 
-> **Achtung:** Die Server-Version hat noch keinen Login. Wer sie erreicht, hat ein
-> Terminal auf dem Rechner. Bis zur Login-Etappe nur auf `127.0.0.1` betreiben.
+| Version | Build | Start |
+|---|---|---|
+| Desktop | `yarn electron build` | `yarn electron start` |
+| Server | `yarn browser build` | `yarn browser start`, then open http://127.0.0.1:3000 |
 
-## Installationsdateien bauen
+> [!CAUTION]
+> The server version has no login yet. Anyone who can reach it gets a terminal on that machine. Keep it on `127.0.0.1`.
 
-Auf GitHub unter **Actions → Kodehavn bauen → Run workflow**. Die Dateien hängen
-danach unten am Lauf.
+## Project layout
 
-## Lizenz
+| Folder | Content |
+|---|---|
+| `extensions/product` | Kodehavn's own code, shared by both versions |
+| `applications/electron` | Desktop version |
+| `applications/browser` | Server version |
 
-Apache 2.0, siehe `LICENSE`. Hinweise zu Eclipse Theia stehen in `NOTICE`.
+## License
+
+Kodehavn is licensed under [Apache 2.0](LICENSE). It is built on [Eclipse Theia](https://theia-ide.org); see [NOTICE](NOTICE) for third-party licenses.

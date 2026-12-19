@@ -8,6 +8,8 @@
   "description": "Kodehavn: Name, Startseite, Grundeinstellungen",
   "type": "module",
   "dependencies": {
+    "@theia/ai-chat-ui": "1.78.0",
+    "@theia/ai-ide": "1.78.0",
     "@theia/core": "1.78.0",
     "@theia/getting-started": "1.78.0",
     "@theia/workspace": "1.78.0"
