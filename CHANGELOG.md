@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- First public release, with downloads for Windows, macOS and Linux.
+- Messages now highlight only the recommended button, so "Restart Now" stands out from "Later".
+
 ## 0.3.0
 
 - Automatic updates: Kodehavn checks GitHub for new versions, downloads them in the background and installs them at the next restart.

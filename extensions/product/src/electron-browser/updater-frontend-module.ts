@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 import { FrontendApplicationContribution } from '@theia/core/lib/browser';
 import { CommandContribution } from '@theia/core/lib/common/command';
 import { MenuContribution } from '@theia/core/lib/common/menu';

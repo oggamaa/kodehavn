@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 import { codicon } from '@theia/core/lib/browser';
 import { inject, injectable } from '@theia/core/shared/inversify';
 import * as React from '@theia/core/shared/react';
@@ -14,10 +13,8 @@ const actions = [
     { icon: 'compass', title: 'Take the Tour', detail: 'See where everything is in two minutes', command: START_TOUR.id }
 ];
 
-/** Kodehavn's start page. Replaces the one from Theia. */
 @injectable()
 export class KodehavnWelcomeWidget extends GettingStartedWidget {
-
     @inject(WorkspaceStore)
     protected readonly store: WorkspaceStore;
 

@@ -1,4 +1,3 @@
-/* Only active together with the "Kodehavn Glass" theme, see kodehavn-theme-contribution.ts */
 body.kh-glass {
   --kh-pane: rgba(255, 255, 255, 0.055);
   --kh-edge: rgba(255, 255, 255, 0.1);
@@ -14,7 +13,6 @@ body.kh-glass {
 .kh-glass #theia-app-shell, .kh-glass .theia-ApplicationShell { background: transparent; }
 .kh-glass #theia-top-panel { border-bottom: 0; }
 
-/* Panes */
 .kh-glass .theia-app-sidebar-container,
 .kh-glass .theia-side-panel { box-sizing: border-box; border: 1px solid var(--kh-edge); background: var(--kh-pane); }
 .kh-glass .theia-side-panel { border-radius: var(--kh-radius); overflow: hidden; }
@@ -24,17 +22,14 @@ body.kh-glass {
 .kh-glass .lm-DockPanel-widget { box-sizing: border-box; border: 1px solid var(--kh-edge); border-radius: var(--kh-radius); overflow: hidden; }
 .kh-glass #theia-main-content-panel .lm-DockPanel-widget { background: rgba(11, 31, 44, 0.45); }
 
-/* Side bar icons */
 .kh-glass .lm-TabBar.theia-app-sides .lm-TabBar-tab { margin: 0 5px; border-radius: 10px; }
 .kh-glass .lm-TabBar.theia-app-sides .lm-TabBar-tabIcon { width: 38px; }
 .kh-glass .lm-TabBar.theia-app-sides .lm-TabBar-tab.lm-mod-current { box-shadow: inset 0 0 0 1px rgba(255, 122, 69, 0.45); }
 .kh-glass .lm-TabBar.theia-app-sides .lm-TabBar-tab:hover:not(.lm-mod-current) { background: rgba(255, 255, 255, 0.09); color: #f4efe6; }
 
-/* Editor tabs */
 .kh-glass .lm-TabBar.theia-app-centers .lm-TabBar-tab { border-radius: 9px; border: 0; margin: 3px 2px; height: calc(100% - 6px); min-height: 0; }
 .kh-glass .lm-TabBar.theia-app-centers .lm-TabBar-tab.lm-mod-current { box-shadow: inset 0 0 0 1px var(--kh-edge); }
 
-/* Anything floating above content is real frosted glass */
 .kh-glass .lm-Menu, .kh-glass .quick-input-widget, .kh-glass .theia-notification-list-item-container,
 .kh-glass .theia-notification-center, .kh-glass .lm-Widget.dialogOverlay .dialogBlock, .kh-glass .kh-tour-card {
   background-color: rgba(18, 48, 63, 0.78);
@@ -51,7 +46,6 @@ body.kh-glass {
 .kh-glass .lm-Widget.dialogOverlay .dialogControl { align-items: center; padding: 12px 18px 18px; }
 .kh-glass .theia-notification-list-item-container { border-radius: 12px; }
 
-/* Controls */
 .kh-glass .theia-button { border-radius: 8px; }
 .kh-glass .theia-input, .kh-glass .theia-select, .kh-glass .theia-select-component { border-radius: 8px; }
 .kh-glass .theia-ChatInput-Editor-Box { border-radius: 12px; }

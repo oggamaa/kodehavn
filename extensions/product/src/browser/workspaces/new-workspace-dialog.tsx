@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 import { codicon, DialogError } from '@theia/core/lib/browser';
 import { ReactDialog } from '@theia/core/lib/browser/dialogs/react-dialog';
 import { Message } from '@theia/core/lib/browser/widgets';
@@ -17,7 +16,6 @@ export interface NewWorkspaceDialogOptions {
 }
 
 export class NewWorkspaceDialog extends ReactDialog<NewWorkspaceInput> {
-
     protected name = '';
     protected folders: URI[];
 
@@ -36,17 +34,14 @@ export class NewWorkspaceDialog extends ReactDialog<NewWorkspaceInput> {
 
     protected override async isValid(value: NewWorkspaceInput, mode: 'open' | 'preview'): Promise<DialogError> {
         const message = await this.options.validateName(value.name);
-        // Do not complain about an empty name before anything was typed.
         return message && mode === 'preview' && !this.name ? { message: '', result: false } : message;
     }
 
     protected override onActivateRequest(message: Message): void {
-        // Not calling super: it would focus the disabled accept button. The input exists after React has rendered.
         window.setTimeout(() => this.node.querySelector<HTMLInputElement>('#kh-workspace-name')?.focus(), 50);
     }
 
     protected override handleEnter(event: KeyboardEvent): boolean | void {
-        // Enter on a button must press that button, not submit the dialog.
         if (event.target instanceof HTMLButtonElement) {
             return false;
         }

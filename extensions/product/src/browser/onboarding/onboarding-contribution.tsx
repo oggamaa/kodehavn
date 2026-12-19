@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 import { CommonMenus, FrontendApplicationContribution } from '@theia/core/lib/browser';
 import { FrontendApplicationStateService } from '@theia/core/lib/browser/frontend-application-state';
 import { Command, CommandContribution, CommandRegistry } from '@theia/core/lib/common/command';
@@ -15,7 +14,6 @@ export const START_TOUR: Command = { id: 'kodehavn.onboarding.start', category: 
 
 @injectable()
 export class OnboardingContribution implements CommandContribution, MenuContribution, FrontendApplicationContribution {
-
     @inject(CommandRegistry) protected readonly commands: CommandRegistry;
     @inject(PreferenceService) protected readonly preferences: PreferenceService;
     @inject(FrontendApplicationStateService) protected readonly appState: FrontendApplicationStateService;

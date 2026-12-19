@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 import * as React from '@theia/core/shared/react';
 import { OnboardingStep } from './onboarding-steps.js';
 
@@ -51,7 +50,6 @@ export function OnboardingTour({ steps, onClose }: OnboardingTourProps): React.R
     }, [place]);
 
     const onKeyDown = (event: React.KeyboardEvent): void => {
-        // Keep keys away from the editor behind the tour.
         event.stopPropagation();
         if (event.key === 'Escape') {
             onClose();

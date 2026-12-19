@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
-
 export const KODEHAVN_THEME_ID = 'kodehavn-glass';
 
 const ORANGE = '#ff7a45';
@@ -7,10 +5,8 @@ const SAND = '#f4efe6';
 const MUTED = '#9db4c0';
 const TEAL = '#5ec8c2';
 const CLEAR = '#00000000';
-/** Opaque surface for everything that floats above text. */
 const SURFACE = '#12303f';
 
-/** Colours ending in a short alpha value are the glass panes: the harbour backdrop shows through. */
 export const kodehavnTheme = {
     name: 'Kodehavn Glass',
     type: 'dark',

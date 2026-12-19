@@ -1,7 +1,3 @@
-/**
- * This file can be edited to adjust the ESBuild build process.
- * To reset, delete this file and rerun theia build again.
- */
 import { browserOptions, watch } from './gen-esbuild.browser.mjs';
 import { nodeOptions } from './gen-esbuild.node.mjs';
 import { electronOptions } from './gen-esbuild.electron.mjs';

@@ -2,7 +2,6 @@
 
 .kh-logo { width: 56px; height: 56px; flex: none; background: url('./icon.svg') center / contain no-repeat; }
 
-/* Start page */
 .kh-welcome { box-sizing: border-box; max-width: 860px; margin: 0 auto; padding: 48px 24px 32px; }
 .kh-header { display: flex; align-items: center; gap: 16px; margin-bottom: 32px; }
 .kh-header h1 { margin: 0; font-size: 28px; font-weight: 600; line-height: 1.2; }
@@ -34,7 +33,6 @@
 }
 .kh-workspace-tools button:hover, .kh-folders button:hover { color: var(--theia-foreground); background: var(--theia-list-hoverBackground); }
 
-/* New workspace dialog */
 .kh-workspace-dialog .dialogBlock { width: min(480px, 92vw); }
 .lm-Widget.dialogOverlay .dialogContent .kh-form { display: flex; flex-direction: column; gap: 8px; white-space: normal; }
 .kh-form label, .kh-form-label { font-weight: 600; }
@@ -45,12 +43,10 @@
 .kh-folders li { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .kh-folders li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Chat without an AI */
 .kh-chat-setup { text-align: center; box-sizing: border-box; padding: 0 16px; }
 .kh-chat-setup p { line-height: 1.5; color: var(--theia-descriptionForeground); }
 .kh-chat-setup .theia-button { margin: 12px 0 0; }
 
-/* Tour */
 .kh-tour { position: fixed; inset: 0; z-index: 6000; color: var(--theia-foreground); font-size: 13px; }
 .kh-tour-shade { position: absolute; inset: 0; background: rgba(3, 13, 20, 0.62); }
 .kh-tour-spot { position: absolute; border-radius: 12px; border: 2px solid #ff7a45; box-sizing: border-box; box-shadow: 0 0 0 200vmax rgba(3, 13, 20, 0.62); }
@@ -68,6 +64,5 @@
 .kh-tour-card footer { display: flex; align-items: center; gap: 8px; margin-top: 24px; }
 .kh-tour-card footer span { flex: 1; color: var(--theia-descriptionForeground); font-size: 12px; }
 
-/* Messages: only the first button is the recommended one */
 .theia-notification-buttons .theia-button:not(:first-child) { color: var(--theia-secondaryButton-foreground); background: var(--theia-secondaryButton-background); }
 .theia-notification-buttons .theia-button:not(:first-child):hover { background: var(--theia-secondaryButton-hoverBackground); }

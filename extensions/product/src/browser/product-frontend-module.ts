@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 import '../../src/browser/style/index.css';
 
 import { ChatWelcomeMessageProvider } from '@theia/ai-chat-ui/lib/browser/chat-tree-view';
@@ -36,7 +35,6 @@ export default new ContainerModule((bind, unbind) => {
         bind(FrontendApplicationContribution).toService(contribution);
     }
 
-    // Theia binds two providers here. Only the first one is replaced.
     unbind(ChatWelcomeMessageProvider);
     bind(ChatWelcomeMessageProvider).to(KodehavnChatWelcome).inSingletonScope();
     bind(ChatWelcomeMessageProvider).to(ChatSessionsWelcomeMessageProvider).inSingletonScope();

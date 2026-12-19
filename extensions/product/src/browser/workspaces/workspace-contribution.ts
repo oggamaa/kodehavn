@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 import {
     CommonMenus, ConfirmDialog, FrontendApplicationContribution, QuickInputService, SingleTextInputDialog, StatusBar, StatusBarAlignment
 } from '@theia/core/lib/browser';
@@ -22,7 +21,6 @@ export namespace KodehavnWorkspaceCommands {
 
 @injectable()
 export class KodehavnWorkspaceContribution implements CommandContribution, MenuContribution, FrontendApplicationContribution {
-
     @inject(WorkspaceStore) protected readonly store: WorkspaceStore;
     @inject(WorkspaceService) protected readonly workspaceService: WorkspaceService;
     @inject(FileDialogService) protected readonly fileDialog: FileDialogService;
@@ -62,7 +60,6 @@ export class KodehavnWorkspaceContribution implements CommandContribution, MenuC
 
     protected async createWorkspace(): Promise<void> {
         const input = await new NewWorkspaceDialog({
-            // Start with what is open, so a plain folder can be turned into a workspace.
             folders: (await this.workspaceService.roots).map(root => root.resource),
             pickFolders: () => this.pickFolders(),
             validateName: name => this.store.validateName(name)

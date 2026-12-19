@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 import { app } from '@theia/core/electron-shared/electron';
 import { ElectronMainApplicationContribution } from '@theia/core/lib/electron-main/electron-main-application';
 import { injectable } from '@theia/core/shared/inversify';
@@ -8,23 +7,16 @@ import { UpdateMode, Updater, UpdaterClient, UpdateState } from '../common/updat
 const FIRST_CHECK = 10_000;
 const INTERVAL = 4 * 60 * 60 * 1000;
 
-/** Checks GitHub Releases, downloads new versions and installs them when the app quits. */
 @injectable()
 export class UpdaterService implements Updater, ElectronMainApplicationContribution {
-
     protected readonly clients = new Set<UpdaterClient>();
     protected state: UpdateState = { phase: 'idle' };
     protected mode: UpdateMode | undefined;
     protected timer: NodeJS.Timeout | undefined;
     protected running: Promise<UpdateState> | undefined;
 
-    /**
-     * macOS only accepts updates for apps with an Apple signature, which Kodehavn does not have yet.
-     * On Linux only the AppImage can replace itself.
-     */
     protected readonly manual = process.platform === 'darwin' || (process.platform === 'linux' && !process.env.APPIMAGE);
 
-    // Read lazily: accessing `autoUpdater` creates the platform updater, which needs the packaged app.
     protected get updater(): electronUpdater.AppUpdater {
         return electronUpdater.autoUpdater;
     }
@@ -37,7 +29,6 @@ export class UpdaterService implements Updater, ElectronMainApplicationContribut
         this.updater.autoDownload = false;
         this.updater.autoInstallOnAppQuit = !this.manual;
         this.updater.on('update-downloaded', info => this.setState({ phase: 'ready', version: info.version }));
-        // Every failure also rejects the call that caused it. Without a listener, Node would stop the app.
         this.updater.on('error', error => console.warn('Kodehavn update:', error.message));
     }
 
@@ -60,7 +51,6 @@ export class UpdaterService implements Updater, ElectronMainApplicationContribut
     }
 
     async setMode(mode: UpdateMode): Promise<void> {
-        // Every window reports the setting when it opens. Only react when it really changes.
         if (mode !== this.mode) {
             this.mode = mode;
             clearTimeout(this.timer);
@@ -90,7 +80,6 @@ export class UpdaterService implements Updater, ElectronMainApplicationContribut
 
     async restart(): Promise<void> {
         if (this.state.phase === 'ready') {
-            // Install without the setup wizard, then start the new version.
             this.updater.quitAndInstall(true, true);
         }
     }

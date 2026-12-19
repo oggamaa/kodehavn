@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 import { PreferenceSchema } from '@theia/core/lib/common/preferences';
 
 export const ONBOARDING_DONE = 'kodehavn.onboarding.completed';

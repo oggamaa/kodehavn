@@ -1,11 +1,7 @@
-// SPDX-License-Identifier: Apache-2.0
-
 export interface OnboardingStep {
     title: string;
     text: string;
-    /** Extra lines, shown as a list. */
     points?: string[];
-    /** Element the step points at. Without one, or if it is not visible, the card is centred. */
     target?: string;
     actions?: { label: string, command: string }[];
 }

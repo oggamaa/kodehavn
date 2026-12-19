@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 import { CommonMenus, FrontendApplicationContribution, StatusBar, StatusBarAlignment } from '@theia/core/lib/browser';
 import { WindowService } from '@theia/core/lib/browser/window/window-service';
 import { ApplicationServer } from '@theia/core/lib/common/application-protocol';
@@ -47,7 +46,6 @@ export class UpdaterClientImpl implements UpdaterClient {
 
 @injectable()
 export class UpdaterContribution implements FrontendApplicationContribution, CommandContribution, MenuContribution {
-
     @inject(Updater) protected readonly updater: Updater;
     @inject(UpdaterClientImpl) protected readonly client: UpdaterClientImpl;
     @inject(ApplicationServer) protected readonly application: ApplicationServer;
@@ -96,10 +94,8 @@ export class UpdaterContribution implements FrontendApplicationContribution, Com
         } else {
             this.statusBar.removeElement(STATUS_ITEM);
         }
-        // In automatic mode the download starts right away, so only the finished update is worth a message.
         const automatic = this.preferences.get(MODE, 'automatic') === 'automatic';
         if (state.phase === 'ready' || (state.phase === 'available' && (state.manual || !automatic))) {
-            // Switching workspaces reloads the window. Do not show the same message again.
             const key = `${state.phase} ${state.version}`;
             if (window.sessionStorage.getItem(ANNOUNCED) !== key) {
                 window.sessionStorage.setItem(ANNOUNCED, key);
@@ -150,7 +146,6 @@ export class UpdaterContribution implements FrontendApplicationContribution, Com
         }
     }
 
-    /** Says once that an update was installed. Stays quiet on the very first start. */
     protected async announceNewVersion(): Promise<void> {
         const version = (await this.application.getApplicationInfo())?.version;
         const last = window.localStorage.getItem(LAST_VERSION);

@@ -1,11 +1,6 @@
 const fs = require('fs');
 const path = require('path');
 
-/**
- * Reads the plugin copy metadata file and returns its content.
- * @param metadataPath - Path to the metadata file
- * @returns The metadata object or undefined if not found
- */
 function readPluginCopyMetadata(metadataPath) {
     if (!fs.existsSync(metadataPath)) {
         return undefined;
@@ -18,11 +13,6 @@ function readPluginCopyMetadata(metadataPath) {
     }
 }
 
-/**
- * Writes the plugin copy metadata file with version and timestamp.
- * @param metadataPath - Path to the metadata file
- * @param version - Current version
- */
 function writePluginCopyMetadata(metadataPath, version) {
     const metadata = {
         version: version,
@@ -31,22 +21,13 @@ function writePluginCopyMetadata(metadataPath, version) {
     fs.writeFileSync(metadataPath, JSON.stringify(metadata, undefined, 2));
 }
 
-/**
- * Copies bundled plugins from AppImage to user directory if needed.
- * @param bundledPluginsDir - Path to bundled plugins in AppImage
- * @param userPluginsDir - Path to user built-in plugins directory
- * @param currentVersion - Current Kodehavn version
- * @returns true if the builtins were copied to the user dir, false if there was an error
- */
 function copyBundledPlugins(bundledPluginsDir, userPluginsDir, currentVersion) {
     const metadataFile = path.join(userPluginsDir, '.builtInPlugins-metadata');
 
-    // Ensure the user plugins directory exists
     if (!fs.existsSync(userPluginsDir)) {
         fs.mkdirSync(userPluginsDir, { recursive: true });
     }
 
-    // Check if built-in plugins need to be copied
     const metadata = readPluginCopyMetadata(metadataFile);
     let shouldCopy = false;
 
@@ -64,7 +45,6 @@ function copyBundledPlugins(bundledPluginsDir, userPluginsDir, currentVersion) {
 
     console.log(`Copying bundled plugins from AppImage to ${userPluginsDir}...`);
     try {
-        // Clean existing plugins directory to remove old/obsolete plugins
         fs.rmSync(userPluginsDir, { recursive: true, force: true });
         fs.mkdirSync(userPluginsDir, { recursive: true });
 

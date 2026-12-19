@@ -1,5 +1,3 @@
-// Starts the packaged desktop app and checks that the start page appears.
-// Usage: node scripts/smoke-test.mjs <path to the app>
 import { spawn } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';

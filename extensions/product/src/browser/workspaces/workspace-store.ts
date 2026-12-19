@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 import { Emitter } from '@theia/core/lib/common/event';
 import { EnvVariablesServer } from '@theia/core/lib/common/env-variables';
 import URI from '@theia/core/lib/common/uri';
@@ -15,13 +14,8 @@ export interface KodehavnWorkspace {
     isOpen: boolean;
 }
 
-/**
- * Named workspaces, each with one or more project folders. Every workspace is a regular Theia
- * workspace file, so open editors, layout and folder handling come from Theia.
- */
 @injectable()
 export class WorkspaceStore {
-
     @inject(EnvVariablesServer)
     protected readonly env: EnvVariablesServer;
 
@@ -52,7 +46,6 @@ export class WorkspaceStore {
         })));
     }
 
-    /** Creates the workspace file. Without folders, an empty project folder is created in the home directory. */
     async create(name: string, folders: URI[]): Promise<URI> {
         const target = await this.fileFor(name);
         const roots = folders.length ? folders : [await this.createProjectFolder(name)];
@@ -69,7 +62,6 @@ export class WorkspaceStore {
         this.changeEmitter.fire();
     }
 
-    /** Removes the workspace only. The project folders are never touched. */
     async remove(workspace: KodehavnWorkspace): Promise<void> {
         await this.files.delete(workspace.uri);
         await this.workspaceService.removeRecentWorkspace(workspace.uri.toString());
@@ -80,7 +72,6 @@ export class WorkspaceStore {
         this.workspaceService.open(workspace, { preserveWindow: true });
     }
 
-    /** Returns an error message, or an empty string if the name can be used. */
     async validateName(name: string, current?: string): Promise<string> {
         const trimmed = name.trim();
         if (!trimmed) {
@@ -89,7 +80,6 @@ export class WorkspaceStore {
         if (trimmed.length > 60) {
             return 'Use 60 characters or fewer.';
         }
-        // These characters and names are not allowed in file names on Windows.
         if (/[\\/:*?"<>|\u0000-\u001f]/.test(trimmed) || /^\.|\.$/.test(trimmed) || /^(con|prn|aux|nul|com\d|lpt\d)$/i.test(trimmed)) {
             return 'This name contains characters that are not allowed. Try letters, numbers, spaces or hyphens.';
         }
@@ -126,7 +116,6 @@ export class WorkspaceStore {
         }
     }
 
-    /** Theia stores open editors under the path of the workspace file, so they have to move with it. */
     protected moveSavedLayout(from: string, to: string): void {
         for (const key of Object.keys(window.localStorage)) {
             if (key.includes(from)) {

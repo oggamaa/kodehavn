@@ -1,6 +1,5 @@
 name: Build
 
-# Runs by hand, for version tags, and for build/ branches (Windows only).
 on:
   workflow_dispatch:
     inputs:
@@ -24,11 +23,11 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 60
     steps: &steps
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238
         with:
           node-version: "24.22.3"
-      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
         with:
           python-version: "3.13"
       - name: Linux libraries
@@ -69,7 +68,7 @@ jobs:
         if: github.ref_type == 'tag'
         shell: bash
         run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./applications/electron/package.json').version")"
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: Kodehavn-${{ runner.os }}
           path: |
@@ -93,7 +92,6 @@ jobs:
     timeout-minutes: 60
     steps: *steps
 
-  # A tag such as v0.3.0 publishes a release. Installed apps find it and update themselves.
   release:
     if: ${{ github.ref_type == 'tag' && !cancelled() && needs.windows.result == 'success' && needs.macos.result != 'failure' && needs.linux.result != 'failure' }}
     needs: [windows, macos, linux]
@@ -101,12 +99,11 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
           path: files
           merge-multiple: true
-      # Upload as a draft first, so no app ever sees an incomplete release.
       - run: |
           awk -v v="${GITHUB_REF_NAME#v}" '/^## /{on=($2==v);next} on' CHANGELOG.md > notes.md
           test -s notes.md

@@ -1,6 +1,3 @@
-// Tests the automatic update with two real packages: installs the old version, offers the new one
-// on a local server, clicks "Restart Now" and compares the version afterwards.
-// Usage: node scripts/update-test.mjs <old version directory> <new version directory> <new version number>
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, createReadStream, existsSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -42,7 +39,6 @@ if (windows) {
     const running = () => execFileSync('tasklist', ['/FI', 'IMAGENAME eq Kodehavn.exe', '/NH']).toString().includes('Kodehavn.exe');
     isUpdated = () => existsSync(executable) && version().startsWith(newVersion) && running();
 } else {
-    // Without FUSE: start the unpacked app and tell it which AppImage to replace.
     const image = join(work, 'Kodehavn.AppImage');
     copyFileSync(find(oldDir, /\.AppImage$/), image);
     executable = join(oldDir, 'linux-unpacked', 'kodehavn-electron-app');

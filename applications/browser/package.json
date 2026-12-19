@@ -1,6 +1,6 @@
 {
   "private": true,
-  "version": "0.3.0",
+  "version": "0.3.1",
   "license": "Apache-2.0",
   "author": "Kodehavn contributors",
   "homepage": "https://github.com/oggamaa/kodehavn",
@@ -88,7 +88,7 @@
     "@theia/vsx-registry": "1.78.0",
     "@theia/workspace": "1.78.0",
     "fs-extra": "^9.1.0",
-    "kodehavn-product-ext": "0.3.0",
+    "kodehavn-product-ext": "0.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
