@@ -1,6 +1,6 @@
-// Prüft das Auto-Update mit zwei echten Paketen: installiert die alte Version, bietet die neue
-// über einen lokalen Server an, klickt auf "Restart Now" und vergleicht danach die Version.
-// Aufruf: node scripts/update-test.mjs <Ordner alte Version> <Ordner neue Version> <neue Versionsnummer>
+// Tests the automatic update with two real packages: installs the old version, offers the new one
+// on a local server, clicks "Restart Now" and compares the version afterwards.
+// Usage: node scripts/update-test.mjs <old version directory> <new version directory> <new version number>
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, createReadStream, existsSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -16,7 +16,7 @@ const debugPort = 9335;
 
 const server = createServer((request, response) => {
     const file = join(newDir, basename(decodeURIComponent(new URL(request.url, 'http://localhost').pathname)));
-    console.log('Abruf:', basename(file));
+    console.log('Requested:', basename(file));
     if (!existsSync(file)) {
         response.writeHead(404).end();
         return;
@@ -38,11 +38,11 @@ if (windows) {
     executable = join(target, 'Kodehavn.exe');
     writeFileSync(join(target, 'resources', 'app-update.yml'), feed);
     const version = () => execFileSync('powershell', ['-NoProfile', '-Command', `(Get-Item '${executable}').VersionInfo.ProductVersion`]).toString().trim();
-    console.log('Installiert:', version());
+    console.log('Installed:', version());
     const running = () => execFileSync('tasklist', ['/FI', 'IMAGENAME eq Kodehavn.exe', '/NH']).toString().includes('Kodehavn.exe');
     isUpdated = () => existsSync(executable) && version().startsWith(newVersion) && running();
 } else {
-    // Ohne FUSE: entpackte App starten und ihr sagen, welches AppImage sie ersetzen soll.
+    // Without FUSE: start the unpacked app and tell it which AppImage to replace.
     const image = join(work, 'Kodehavn.AppImage');
     copyFileSync(find(oldDir, /\.AppImage$/), image);
     executable = join(oldDir, 'linux-unpacked', 'kodehavn-electron-app');
@@ -77,15 +77,15 @@ async function waitFor(name, seconds, condition) {
             return;
         }
     }
-    console.error('Fehler, Zeit abgelaufen:', name);
-    console.error(await evaluate('document.body.innerText').catch(() => 'App antwortet nicht'));
+    console.error('Error, timed out:', name);
+    console.error(await evaluate('document.body.innerText').catch(() => 'The app does not respond'));
     process.exit(1);
 }
 
 const button = `[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Restart Now')`;
-await waitFor('Meldung "Restart Now" ist da', 180, () => evaluate(`!!${button} && document.body.innerText.includes('Kodehavn ${newVersion} is ready')`));
+await waitFor('the "Restart Now" message is there', 180, () => evaluate(`!!${button} && document.body.innerText.includes('Kodehavn ${newVersion} is ready')`));
 evaluate(`${button}.click()`).catch(() => undefined);
-await waitFor(`Version ${newVersion} ist installiert`, 180, isUpdated);
+await waitFor(`version ${newVersion} is installed`, 180, isUpdated);
 if (windows) {
     execFileSync('taskkill', ['/F', '/T', '/IM', 'Kodehavn.exe'], { stdio: 'ignore' });
 }

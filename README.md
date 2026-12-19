@@ -6,31 +6,45 @@
   <img src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-0F2A3D" alt="Platforms: Windows, macOS, Linux">
 </p>
 
-<p align="center"><b>English</b> · <a href="README.de.md">Deutsch</a></p>
-
 Kodehavn is Danish for "code harbour": one place to write code, work with an AI and, soon, ship the result to your own servers. Use it as a desktop app, or run it on your server and open it in the browser.
 
 <p align="center"><img src="docs/images/screenshot.png" alt="Kodehavn with a project, an open file and the AI chat" width="100%"></p>
 
 > [!WARNING]
-> Kodehavn is at version 0.3.0 and not ready for production use.
+> Kodehavn is in early development and not ready for production use.
+
+## Download
+
+Get the latest version from [Releases](https://github.com/oggamaa/kodehavn/releases/latest):
+
+| System | File | Updates |
+|---|---|---|
+| Windows | `Kodehavn-Setup-….exe` | Automatic |
+| Linux | `.AppImage` | Automatic |
+| Linux (Debian, Ubuntu) | `.deb` | Kodehavn tells you, you install the new file |
+| macOS (Apple silicon) | `.dmg` | Kodehavn tells you, you install the new file |
+
+The files are not signed yet, so Windows and macOS show a warning when you open them for the first time.
 
 ## Features
 
 **Included today**
 
-- Named workspaces with one or more project folders; your open files are back when you return
-- Automatic updates from GitHub Releases
-- A short tour on first start
-- Kodehavn Glass, a modern theme of its own
-- AI chat for Claude, OpenAI, Gemini and local models through Ollama
-- Git, terminal, search and debugging
-- Support for VS Code extensions from [Open VSX](https://open-vsx.org)
+- **Workspaces:** give them a name, add one or more project folders, and find your files open where you left them
+- **AI chat:** works with Claude, OpenAI, Gemini and local models through Ollama
+- **Coding tools:** Git, terminal, search and debugging
+- **Extensions:** install VS Code extensions from [Open VSX](https://open-vsx.org)
+- **Updates:** new versions download in the background and install when you restart
+- **Tour:** a short introduction on first start, also in the Help menu
+- **Kodehavn Glass:** a theme of its own in harbour blue and orange
+
+<p align="center"><img src="docs/images/start-page.png" alt="Start page with workspaces and quick actions" width="100%"></p>
 
 **Planned**
 
+- [ ] Watch the AI edit your code live, then keep or undo each change
 - [ ] GitHub buttons for branches, pushes and pull requests
-- [ ] SSH and SFTP, with an encrypted vault the AI never sees into
+- [ ] SSH and SFTP, with an encrypted vault that the AI cannot read
 - [ ] AI deployment with approval, automatic backup and rollback
 - [ ] Runbooks, staging and DNS setup
 - [ ] Server version with login and two-factor authentication
@@ -67,7 +81,15 @@ yarn download:plugins
 
 ## Releasing a version
 
-Raise `version` in all four `package.json` files, commit, then push a matching tag such as `v0.3.0`. GitHub Actions builds and tests the app and publishes the release. Installed copies find it and update at the next restart.
+1. Raise `version` in all four `package.json` files, and the `kodehavn-product-ext` version in both applications.
+2. Describe the changes in [CHANGELOG.md](CHANGELOG.md). That text becomes the release notes.
+3. Commit, then push a matching tag such as `v0.3.0`.
+
+GitHub Actions builds and tests the app, then publishes the release.
+
+## Contributing
+
+Bug reports and ideas are welcome in the [issues](https://github.com/oggamaa/kodehavn/issues). For larger changes, open an issue first so we can agree on the approach.
 
 ## License
 

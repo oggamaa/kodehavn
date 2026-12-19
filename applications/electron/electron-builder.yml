@@ -3,7 +3,7 @@ productName: Kodehavn
 copyright: Copyright © 2026 Kodehavn contributors
 electronDist: ../../node_modules/electron/dist
 electronVersion: 45.4.1
-# Legt fest, wo die App nach Updates sucht. Hochgeladen wird nur im Release-Job auf GitHub.
+# Where the app looks for updates. Only the release job on GitHub uploads files.
 publish:
   provider: github
   owner: oggamaa
@@ -37,7 +37,7 @@ nsis:
 mac:
   icon: resources/icon.icns
   category: public.app-category.developer-tools
-  # Ad-hoc-Signatur: noch kein Apple-Entwicklerkonto vorhanden
+  # Ad-hoc signature: there is no Apple developer account yet
   identity: "-"
   hardenedRuntime: false
   gatekeeperAssess: false

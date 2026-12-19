@@ -1,4 +1,4 @@
-// Startet die PC-Version. Angelehnt an die Eclipse Theia IDE (MIT-Lizenz).
+// Starts the desktop version. Based on the Eclipse Theia IDE (MIT license).
 const path = require('path');
 const os = require('os');
 const { copyBundledPlugins } = require('./appimage-helpers');
@@ -10,7 +10,7 @@ const bundled = packaged
 
 let plugins = bundled;
 if (process.env.APPIMAGE) {
-    // Ein AppImage ist schreibgeschützt, deshalb liegen die Plugins im Benutzerordner.
+    // An AppImage is read-only, so the plugins are copied to the user directory.
     const target = path.join(process.env.THEIA_CONFIG_DIR || path.join(os.homedir(), '.kodehavn'), 'builtInPlugins');
     const { version } = require('../package.json');
     if (copyBundledPlugins(bundled, target, version)) {
@@ -20,6 +20,6 @@ if (process.env.APPIMAGE) {
 process.env.THEIA_DEFAULT_PLUGINS = `local-dir:${plugins}`;
 
 import('../lib/backend/electron-main.js').catch(error => {
-    console.error('Kodehavn konnte nicht gestartet werden.', error);
+    console.error('Kodehavn could not start.', error);
     process.exit(1);
 });

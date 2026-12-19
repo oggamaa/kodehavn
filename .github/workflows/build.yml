@@ -1,16 +1,15 @@
-name: Kodehavn bauen
+name: Build
 
-# Nur von Hand, bei einem Versions-Tag oder auf build/-Branches (nur Windows): In privaten Repos zählen
-# Windows- und vor allem macOS-Läufe stärker gegen die freien Minuten.
+# Runs by hand, for version tags, and for build/ branches (Windows only).
 on:
   workflow_dispatch:
     inputs:
       macos:
-        description: "Auch für macOS bauen"
+        description: "Also build for macOS"
         type: boolean
         default: false
       linux:
-        description: "Auch für Linux bauen"
+        description: "Also build for Linux"
         type: boolean
         default: false
   push:
@@ -32,15 +31,15 @@ jobs:
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: "3.13"
-      - name: Linux-Bibliotheken
+      - name: Linux libraries
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libxkbfile-dev libsecret-1-dev xvfb
-      - name: Abhängigkeiten
+      - name: Install dependencies
         shell: bash
         run: yarn --frozen-lockfile --network-timeout 600000
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Bauen und verpacken
+      - name: Build and package
         shell: bash
         run: |
           yarn build:extensions
@@ -50,7 +49,7 @@ jobs:
         env:
           NODE_OPTIONS: --max_old_space_size=4096
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Starttest
+      - name: Start test
         shell: bash
         run: |
           cd applications/electron/dist
@@ -59,14 +58,14 @@ jobs:
             macOS) node ../../../scripts/smoke-test.mjs mac*/Kodehavn.app/Contents/MacOS/Kodehavn ;;
             Linux) xvfb-run -a node ../../../scripts/smoke-test.mjs linux-unpacked/kodehavn-electron-app ;;
           esac
-      - name: Update-Test
+      - name: Update test
         if: runner.os == 'Windows'
         shell: bash
         run: |
           cd applications/electron
           npx electron-builder --publish never -c.extraMetadata.version=99.0.0 -c.directories.output=dist-next
           node ../../scripts/update-test.mjs dist dist-next 99.0.0
-      - name: Tag und Version vergleichen
+      - name: Check that tag and version match
         if: github.ref_type == 'tag'
         shell: bash
         run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./applications/electron/package.json').version")"
@@ -94,7 +93,7 @@ jobs:
     timeout-minutes: 60
     steps: *steps
 
-  # Ein Tag wie v0.3.0 veröffentlicht ein Release. Installierte Apps finden es und aktualisieren sich.
+  # A tag such as v0.3.0 publishes a release. Installed apps find it and update themselves.
   release:
     if: ${{ github.ref_type == 'tag' && !cancelled() && needs.windows.result == 'success' && needs.macos.result != 'failure' && needs.linux.result != 'failure' }}
     needs: [windows, macos, linux]
@@ -102,13 +101,16 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           path: files
           merge-multiple: true
-      # Erst als Entwurf hochladen, damit keine App ein halbfertiges Release sieht.
+      # Upload as a draft first, so no app ever sees an incomplete release.
       - run: |
-          gh release create "$GITHUB_REF_NAME" files/* --draft --generate-notes --title "Kodehavn ${GITHUB_REF_NAME#v}"
+          awk -v v="${GITHUB_REF_NAME#v}" '/^## /{on=($2==v);next} on' CHANGELOG.md > notes.md
+          test -s notes.md
+          gh release create "$GITHUB_REF_NAME" files/* --draft --notes-file notes.md --title "Kodehavn ${GITHUB_REF_NAME#v}"
           gh release edit "$GITHUB_REF_NAME" --draft=false --latest
         env:
           GH_TOKEN: ${{ github.token }}

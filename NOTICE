@@ -1,12 +1,12 @@
 Kodehavn
 Copyright 2026 Kodehavn contributors
 
-Kodehavn baut auf Eclipse Theia auf (EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0).
+Kodehavn is built on Eclipse Theia (EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0).
 https://github.com/eclipse-theia/theia
 
-applications/electron/scripts/appimage-helpers.js und Teile von
-applications/electron/scripts/main.js stammen aus der Eclipse Theia IDE
-(https://github.com/eclipse-theia/theia-ide) und stehen unter dieser Lizenz:
+applications/electron/scripts/appimage-helpers.js and parts of
+applications/electron/scripts/main.js come from the Eclipse Theia IDE
+(https://github.com/eclipse-theia/theia-ide) and are available under this license:
 
 MIT License
 

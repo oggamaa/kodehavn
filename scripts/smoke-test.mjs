@@ -1,5 +1,5 @@
-// Startet die gepackte PC-App und prüft, ob die Startseite erscheint.
-// Aufruf: node scripts/smoke-test.mjs <Pfad zur App>
+// Starts the packaged desktop app and checks that the start page appears.
+// Usage: node scripts/smoke-test.mjs <path to the app>
 import { spawn } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -12,8 +12,8 @@ if (process.platform === 'linux') {
     args.push('--no-sandbox');
 }
 const app = spawn(process.argv[2], args, { env: { ...process.env, THEIA_CONFIG_DIR: config }, stdio: 'ignore' });
-app.on('error', error => finish(1, `App startet nicht: ${error.message}`));
-app.on('exit', code => finish(1, `App wurde vorzeitig beendet (Code ${code})`));
+app.on('error', error => finish(1, `App does not start: ${error.message}`));
+app.on('exit', code => finish(1, `App exited early (code ${code})`));
 
 let done = false;
 function finish(code, message) {
@@ -50,8 +50,8 @@ async function welcomeVisible() {
 const deadline = Date.now() + 120_000;
 while (!done && Date.now() < deadline) {
     if (await welcomeVisible().catch(() => false)) {
-        finish(0, 'OK: Startseite ist da.');
+        finish(0, 'OK: the start page is there.');
     }
     await new Promise(resolve => setTimeout(resolve, 2000));
 }
-finish(1, 'Fehler: Startseite ist nach 120 Sekunden nicht erschienen.');
+finish(1, 'Error: the start page did not appear within 120 seconds.');
