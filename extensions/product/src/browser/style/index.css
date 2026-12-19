@@ -16,6 +16,6 @@
 .kh-action-title { font-size: 14px; font-weight: 600; }
 .kh-action-detail { grid-column: 2; font-size: 12px; line-height: 1.4; color: var(--theia-descriptionForeground); }
 .kh-preferences { margin-top: 24px; }
-.kh-chat-setup { text-align: center; padding: 0 16px; }
+.kh-chat-setup { text-align: center; box-sizing: border-box; padding: 0 16px; }
 .kh-chat-setup p { line-height: 1.5; color: var(--theia-descriptionForeground); }
 .kh-chat-setup .theia-button { margin: 12px 0 0; }
