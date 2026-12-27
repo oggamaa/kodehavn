@@ -1,4 +1,5 @@
 export const AUTH_API = '/kodehavn/auth';
+export const STORAGE_API = '/kodehavn/storage';
 export const SESSION_COOKIE = 'kodehavn_session';
 export const MIN_PASSWORD = 10;
 export const MAX_PASSWORD = 200;

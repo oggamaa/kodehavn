@@ -71,7 +71,22 @@ yarn download:plugins
 
 ## Run the server version
 
-The server version lets you open your workspaces from any browser. The easiest way to run it is Docker:
+The server version lets you open your workspaces from any browser, and continue where you left off on any device.
+
+### Install script
+
+On a Debian 12+ or Ubuntu 24.04+ server (x64 or arm64), run:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/oggamaa/kodehavn/main/install.sh -o install.sh
+sudo bash install.sh --domain code.example.com
+```
+
+The domain must point to the server. Kodehavn then gets HTTPS with a free certificate through Caddy. Without `--domain`, it runs on `http://<server-ip>:3000`, which is fine for a first test but not encrypted.
+
+At the end, the script prints a one-time link to create the admin account. Run the script again to update Kodehavn. `sudo bash install.sh --help` lists all options.
+
+### Docker
 
 ```bash
 docker run -d --name kodehavn -p 127.0.0.1:3000:3000 \
@@ -82,9 +97,9 @@ docker logs kodehavn
 
 Or copy [compose.yaml](compose.yaml) and run `docker compose up -d`.
 
-The log shows a one-time link. Open it to create the admin account. Admins add more users, and everyone can turn on two-factor sign-in, from the account menu in the status bar.
+The log shows the one-time link for the admin account. Admins add more users, and everyone can turn on two-factor sign-in, from the account menu in the status bar.
 
-To reach Kodehavn from other devices, put it behind a web server with HTTPS, for example [Caddy](https://caddyserver.com):
+With Docker or your own setup, put Kodehavn behind a web server with HTTPS, for example [Caddy](https://caddyserver.com):
 
 ```
 code.example.com {

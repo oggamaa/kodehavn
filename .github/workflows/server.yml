@@ -1,0 +1,88 @@
+name: Server package
+
+on:
+  workflow_dispatch:
+  workflow_call:
+  push:
+    branches: ["build/server"]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - name: Build package
+        run: |
+          docker build --target build -t kodehavn-build .
+          id=$(docker create kodehavn-build)
+          docker cp "$id:/out" out
+          docker rm "$id"
+          version=$(cat out/VERSION)
+          name="kodehavn-server-$version-linux-${{ matrix.arch }}.tar.gz"
+          tar -C out -czf "$name" VERSION app plugins
+          sha256sum "$name" > "$name.sha256"
+          echo "PACKAGE=$PWD/$name" >> "$GITHUB_ENV"
+          ls -lh "$name"
+      - name: Install without a domain
+        run: |
+          sudo bash install.sh --archive "$PACKAGE" --yes | tee install.log
+          systemctl is-active kodehavn
+          test "$(ps -o user= -C node | sort -u)" = kodehavn
+          token=$(grep -oE 'setup\?token=[A-Za-z0-9_-]+' install.log | tail -1 | cut -d= -f2)
+          test -n "$token"
+          echo "TOKEN=$token" >> "$GITHUB_ENV"
+      - name: Create the admin, save a layout, restart
+        run: |
+          B=http://127.0.0.1:3000
+          O="origin: $B"
+          J='content-type: application/json'
+          code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+          test "$(code -H 'accept: text/html' $B/)" = 302
+          curl -fsS -c jar -H "$J" -H "$O" -d "{\"token\":\"$TOKEN\",\"username\":\"ci\",\"password\":\"ci-password-123\"}" $B/kodehavn/auth/setup
+          curl -fsS -b jar -H "$J" -H "$O" -d '{"entries":{"ci-check":{"open":"cart.js"}}}' $B/kodehavn/storage
+          test "$(code -b jar $B/bundle.js)" = 200
+          sudo systemctl restart kodehavn
+          for i in $(seq 1 60); do curl -fsS -o /dev/null $B/login && break; sleep 2; done
+          curl -fsS -b jar $B/kodehavn/auth/me | grep -q '"username":"ci"'
+          curl -fsS -b jar $B/kodehavn/storage | grep -q '"open":"cart.js"'
+          sudo test -f /var/lib/kodehavn/.kodehavn/server/users.json
+          test "$(sudo stat -c %a /var/lib/kodehavn/.kodehavn/server/users.json)" = 600
+      - name: Update with a domain
+        run: |
+          sudo bash install.sh --archive "$PACKAGE" --domain kodehavn-ci.example.com --yes | tee update.log
+          ! grep -q 'setup?token=' update.log
+          grep -q 'Sign in at https://kodehavn-ci.example.com' update.log
+          systemctl is-active kodehavn
+          systemctl is-active caddy
+          grep -q 'reverse_proxy 127.0.0.1:3000' /etc/caddy/Caddyfile
+          ss -ltnH '( sport = :3000 )' | grep -q '127.0.0.1:3000'
+          curl -fsS -b jar http://127.0.0.1:3000/kodehavn/auth/me | grep -q '"username":"ci"'
+      - name: Uninstall keeps the data
+        run: |
+          sudo bash install.sh --uninstall
+          ! systemctl is-active kodehavn
+          test ! -d /opt/kodehavn
+          sudo test -f /var/lib/kodehavn/.kodehavn/server/users.json
+          ! grep -q kodehavn /etc/caddy/Caddyfile
+      - name: Service log
+        if: failure()
+        run: sudo journalctl -u kodehavn --no-pager | tail -80
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Kodehavn-server-${{ matrix.arch }}
+          path: |
+            kodehavn-server-*.tar.gz
+            kodehavn-server-*.tar.gz.sha256
+          retention-days: 14

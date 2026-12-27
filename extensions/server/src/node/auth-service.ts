@@ -4,6 +4,7 @@ import type { Socket } from 'socket.io';
 import { PublicUser, SESSION_COOKIE } from '../common/auth-protocol.js';
 import { RateLimiter } from './rate-limiter.js';
 import { SessionStore } from './session-store.js';
+import { UserStorage } from './user-storage.js';
 import { UserStore } from './user-store.js';
 
 export interface SignedIn {
@@ -15,6 +16,7 @@ export class AuthService {
 
     readonly users: UserStore;
     readonly sessions: SessionStore;
+    readonly storage: UserStorage;
     readonly perAccount = new RateLimiter(5);
     readonly perAddress = new RateLimiter(20);
     protected setupToken: string | undefined;
@@ -25,6 +27,7 @@ export class AuthService {
     constructor(directory: string) {
         this.users = new UserStore(directory);
         this.sessions = new SessionStore(directory);
+        this.storage = new UserStorage(directory);
     }
 
     async load(): Promise<void> {

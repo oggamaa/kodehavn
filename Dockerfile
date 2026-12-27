@@ -10,7 +10,8 @@ RUN yarn config set network-timeout 600000 -g \
     && yarn browser build:prod \
     && mkdir -p /out/app \
     && cp -r applications/browser/lib applications/browser/src-gen applications/browser/package.json /out/app/ \
-    && cp -r plugins /out/plugins
+    && cp -r plugins /out/plugins \
+    && node -p "require('./applications/browser/package.json').version" > /out/VERSION
 
 FROM node:24-bookworm-slim
 LABEL org.opencontainers.image.source=https://github.com/oggamaa/kodehavn \

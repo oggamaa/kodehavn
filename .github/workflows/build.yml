@@ -9,7 +9,7 @@ on:
         default: false
   push:
     tags: ["v*"]
-    branches: ["build/**", "!build/docker"]
+    branches: ["build/**", "!build/docker", "!build/server"]
 
 permissions:
   contents: read
@@ -86,9 +86,13 @@ jobs:
     timeout-minutes: 60
     steps: *steps
 
-  release:
+  server:
     if: inputs.release || github.ref_type == 'tag'
-    needs: [windows, macos, linux]
+    uses: ./.github/workflows/server.yml
+
+  release:
+    if: ${{ !cancelled() && (inputs.release || github.ref_type == 'tag') && needs.windows.result == 'success' && needs.linux.result == 'success' && needs.server.result == 'success' }}
+    needs: [windows, macos, linux, server]
     runs-on: ubuntu-24.04
     permissions:
       contents: write

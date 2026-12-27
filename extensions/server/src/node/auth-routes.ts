@@ -1,7 +1,7 @@
 import express from '@theia/core/shared/express';
 import { randomBytes } from 'node:crypto';
 import QRCode from 'qrcode';
-import { AUTH_API, MAX_PASSWORD, MIN_PASSWORD, Role, SESSION_COOKIE, USERNAME_PATTERN } from '../common/auth-protocol.js';
+import { AUTH_API, STORAGE_API, MAX_PASSWORD, MIN_PASSWORD, Role, SESSION_COOKIE, USERNAME_PATTERN } from '../common/auth-protocol.js';
 import { renderPage } from './auth-pages.js';
 import { AuthService, SignedIn } from './auth-service.js';
 import { SessionStore } from './session-store.js';
@@ -19,7 +19,8 @@ const isHttps = (req: express.Request) => req.secure || req.headers['x-forwarded
 const isLocal = (req: express.Request) => /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host ?? '');
 
 export function createAuthMiddleware(auth: AuthService): express.Handler {
-    const json = express.json({ limit: '16kb' });
+    const json = express.json({ limit: '2mb' });
+    const storage = createStorageApi(auth);
     const api = createApi(auth);
 
     return (req: Request, res, next) => {
@@ -62,6 +63,10 @@ export function createAuthMiddleware(auth: AuthService): express.Handler {
             return;
         }
         const signedIn = auth.identify(req);
+        if (signedIn && path === STORAGE_API) {
+            json(req, res, error => error ? res.status(400).json({ error: 'The request could not be read.' }) : storage(req, res, signedIn));
+            return;
+        }
         if (signedIn) {
             req.kodehavn = signedIn;
             next();
@@ -284,6 +289,7 @@ function createApi(auth: AuthService): (req: Request, res: express.Response) => 
                 throw new ApiError(400, 'You cannot remove your own account.');
             }
             await auth.users.remove(id!).catch(error => { throw new ApiError(400, error.message); });
+            await auth.storage.remove(id!);
             await auth.endSessionsOf(id!);
             return {};
         },
@@ -326,6 +332,36 @@ function createApi(auth: AuthService): (req: Request, res: express.Response) => 
                 console.error('Kodehavn sign-in:', error);
             }
             res.status(status).json({ error: status === 500 ? 'Something went wrong on the server.' : (error as Error).message });
+        }
+    };
+}
+
+function createStorageApi(auth: AuthService): (req: express.Request, res: express.Response, signedIn: SignedIn) => Promise<void> {
+    return async (req, res, { user }) => {
+        res.set({ 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+        try {
+            if (req.method === 'GET') {
+                res.json({ data: await auth.storage.all(user.id) });
+                return;
+            }
+            if (req.method !== 'POST') {
+                res.status(405).json({ error: 'Not allowed.' });
+                return;
+            }
+            const origin = req.headers.origin;
+            if (!origin || new URL(origin).host !== req.headers.host) {
+                res.status(403).json({ error: 'This request came from another site and was blocked.' });
+                return;
+            }
+            const entries = req.body?.entries;
+            if (!entries || typeof entries !== 'object' || Array.isArray(entries)) {
+                res.status(400).json({ error: 'Nothing to save.' });
+                return;
+            }
+            await auth.storage.set(user.id, entries);
+            res.json({});
+        } catch (error) {
+            res.status(400).json({ error: (error as Error).message });
         }
     };
 }
