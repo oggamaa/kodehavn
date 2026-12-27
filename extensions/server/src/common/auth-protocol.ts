@@ -11,4 +11,5 @@ export interface PublicUser {
     username: string;
     role: Role;
     created: number;
+    twoFactor: boolean;
 }

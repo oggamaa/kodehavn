@@ -7,6 +7,8 @@
 - Admins add, remove and promote users, and set new passwords. Removed users are signed out immediately.
 - Everyone can change their password from the account menu in the status bar. Changing it signs out all other devices.
 - After 5 failed sign-ins, the account is locked for 15 minutes on that address. Passwords are stored as scrypt hashes.
+- Two-factor sign-in with an authenticator app, turned on from the account menu. Ten single-use recovery codes cover a lost phone, and admins can turn it off for a user who lost both.
+- The server version runs in Docker: `ghcr.io/oggamaa/kodehavn`, with a `compose.yaml` to start from.
 
 ## 0.4.0
 

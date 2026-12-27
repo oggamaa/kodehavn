@@ -9,7 +9,7 @@ on:
         default: false
   push:
     tags: ["v*"]
-    branches: ["build/**"]
+    branches: ["build/**", "!build/docker"]
 
 permissions:
   contents: read
@@ -107,3 +107,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+
+  docker:
+    needs: release
+    uses: ./.github/workflows/docker.yml
+    with:
+      publish: true
+    permissions:
+      contents: read
+      packages: write

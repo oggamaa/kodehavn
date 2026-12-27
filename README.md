@@ -48,7 +48,7 @@ The files are not signed yet, so Windows and macOS show a warning when you open 
 - [ ] AI deployment with approval, automatic backup and rollback
 - [ ] Runbooks, staging and DNS setup
 - [x] Server version with sign-in and user accounts
-- [ ] Two-factor authentication
+- [x] Two-factor sign-in and Docker image
 - [ ] Teams, roles and cost limits per workspace
 - [ ] Phone and tablet access
 
@@ -71,13 +71,18 @@ yarn download:plugins
 
 ## Run the server version
 
-The server version lets you open your workspaces from any browser. Build it as shown above, then start it:
+The server version lets you open your workspaces from any browser. The easiest way to run it is Docker:
 
 ```bash
-yarn browser start
+docker run -d --name kodehavn -p 127.0.0.1:3000:3000 \
+  -v kodehavn-home:/home/kodehavn -v ./projects:/workspace \
+  ghcr.io/oggamaa/kodehavn:latest
+docker logs kodehavn
 ```
 
-The first start prints a one-time link in the log. Open it to create the admin account. Admins add more users under the account menu in the status bar.
+Or copy [compose.yaml](compose.yaml) and run `docker compose up -d`.
+
+The log shows a one-time link. Open it to create the admin account. Admins add more users, and everyone can turn on two-factor sign-in, from the account menu in the status bar.
 
 To reach Kodehavn from other devices, put it behind a web server with HTTPS, for example [Caddy](https://caddyserver.com):
 
@@ -91,6 +96,8 @@ code.example.com {
 |---|---|
 | `KODEHAVN_PUBLIC_URL` | Address used in the setup link, such as `https://code.example.com` |
 | `KODEHAVN_DATA_DIR` | Where accounts and sessions are stored. Default: `~/.kodehavn/server` |
+
+Without Docker, build from source as shown above and run `yarn browser start`.
 
 > [!CAUTION]
 > Every account can use the terminal and all files on the server, with the rights of the user that runs Kodehavn. Only give accounts to people you trust, and never run Kodehavn as root.

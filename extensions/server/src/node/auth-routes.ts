@@ -1,9 +1,11 @@
 import express from '@theia/core/shared/express';
 import { randomBytes } from 'node:crypto';
+import QRCode from 'qrcode';
 import { AUTH_API, MAX_PASSWORD, MIN_PASSWORD, Role, SESSION_COOKIE, USERNAME_PATTERN } from '../common/auth-protocol.js';
 import { renderPage } from './auth-pages.js';
 import { AuthService, SignedIn } from './auth-service.js';
 import { SessionStore } from './session-store.js';
+import { matchStep, newRecoveryCodes, newSecret, otpauthUrl } from './totp.js';
 
 type Request = express.Request & { kodehavn?: SignedIn };
 
@@ -155,8 +157,82 @@ function createApi(auth: AuthService): (req: Request, res: express.Response) => 
                 throw new ApiError(401, 'Wrong username or password.');
             }
             auth.perAccount.reset(accountKey);
+            if (user.twoFactor) {
+                return { needsCode: true, challenge: auth.createChallenge(user.id) };
+            }
             await startSession(req, res, user.id);
             return { user };
+        },
+        'POST /login/code': async (req, res) => {
+            const address = req.socket.remoteAddress ?? 'unknown';
+            const token = req.body?.challenge;
+            const entry = auth.challenge(token);
+            if (!entry) {
+                throw new ApiError(401, 'This sign-in has expired. Enter your username and password again.');
+            }
+            const key = `${address}|code|${entry.userId}`;
+            const wait = Math.max(auth.perAccount.blockedFor(key), auth.perAddress.blockedFor(address));
+            if (wait) {
+                throw new ApiError(429, `Too many failed attempts. Try again in ${Math.ceil(wait / 60_000)} minutes.`);
+            }
+            const code = typeof req.body?.code === 'string' ? req.body.code.slice(0, 32) : '';
+            const result = code ? await auth.users.verifySecondFactor(entry.userId, code) : undefined;
+            if (!result) {
+                auth.failChallenge(token);
+                auth.perAccount.fail(key);
+                auth.perAddress.fail(address);
+                throw new ApiError(401, auth.challenge(token) ? 'This code is not correct. Check the time on your phone, then try the newest code.' : 'Too many wrong codes. Enter your username and password again.');
+            }
+            auth.endChallenge(token);
+            auth.perAccount.reset(key);
+            await startSession(req, res, entry.userId);
+            return { user: auth.users.get(entry.userId), recoveryCodesLeft: result === 'recovery' ? auth.users.recoveryCodesLeft(entry.userId) : undefined };
+        },
+        'POST /2fa/start': async req => {
+            const { user } = requireUser(req);
+            if (user.twoFactor) {
+                throw new ApiError(409, 'Two-factor sign-in is already on.');
+            }
+            const secret = newSecret();
+            auth.setPendingSecret(user.id, secret);
+            const url = otpauthUrl(secret, user.username, process.env.KODEHAVN_2FA_ISSUER ?? 'Kodehavn');
+            const svg = await QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#0b1f2c', light: '#ffffff' } });
+            return { secret, qr: `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}` };
+        },
+        'POST /2fa/enable': async req => {
+            const { user } = requireUser(req);
+            const secret = auth.pendingSecret(user.id);
+            if (!secret) {
+                throw new ApiError(400, 'The setup has expired. Start again.');
+            }
+            const step = matchStep(secret, text(req.body?.code, 'the code from your app'));
+            if (step === undefined) {
+                throw new ApiError(400, 'This code is not correct. Check the time on your phone, then try the newest code.');
+            }
+            const recoveryCodes = newRecoveryCodes();
+            await auth.users.enableTwoFactor(user.id, secret, step, recoveryCodes);
+            auth.clearPendingSecret(user.id);
+            return { recoveryCodes };
+        },
+        'POST /2fa/disable': async req => {
+            const { user } = requireUser(req);
+            if (!await auth.users.check(user.username, text(req.body?.password, 'your password'))) {
+                throw new ApiError(400, 'Your password is not correct.');
+            }
+            await auth.users.disableTwoFactor(user.id);
+            return {};
+        },
+        'POST /2fa/recovery-codes': async req => {
+            const { user } = requireUser(req);
+            if (!user.twoFactor) {
+                throw new ApiError(400, 'Two-factor sign-in is off.');
+            }
+            if (!await auth.users.check(user.username, text(req.body?.password, 'your password'))) {
+                throw new ApiError(400, 'Your password is not correct.');
+            }
+            const recoveryCodes = newRecoveryCodes();
+            await auth.users.replaceRecoveryCodes(user.id, recoveryCodes);
+            return { recoveryCodes };
         },
         'POST /setup': async (req, res) => {
             if (!auth.pendingSetupToken) {
@@ -217,6 +293,12 @@ function createApi(auth: AuthService): (req: Request, res: express.Response) => 
             await auth.endSessionsOf(id!);
             return {};
         },
+        'POST /users/:id/2fa': async (req, _res, id) => {
+            requireAdmin(req);
+            await auth.users.disableTwoFactor(id!).catch(error => { throw new ApiError(400, error.message); });
+            await auth.endSessionsOf(id!);
+            return {};
+        },
         'POST /users/:id/role': async (req, _res, id) => {
             requireAdmin(req);
             await auth.users.setRole(id!, role(req.body?.role)).catch(error => { throw error instanceof ApiError ? error : new ApiError(400, error.message); });
@@ -227,7 +309,7 @@ function createApi(auth: AuthService): (req: Request, res: express.Response) => 
     return async (req, res) => {
         res.set({ 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
         const rest = req.path.slice(AUTH_API.length) || '/';
-        const match = rest.match(/^\/users\/([0-9a-f-]{36})(\/(password|role))?$/);
+        const match = rest.match(/^\/users\/([0-9a-f-]{36})(\/(password|role|2fa))?$/);
         const route = match ? `${req.method} /users/:id${match[2] ?? ''}` : `${req.method} ${rest}`;
         const handler = routes[route];
         try {

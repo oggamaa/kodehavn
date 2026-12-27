@@ -1,0 +1,10 @@
+.git
+**/node_modules
+**/lib
+**/src-gen
+**/dist
+**/dist-next
+plugins
+docs
+*.log
+.env*

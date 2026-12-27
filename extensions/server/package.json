@@ -8,10 +8,12 @@
   "description": "Kodehavn server version: sign-in, sessions and user accounts",
   "type": "module",
   "dependencies": {
-    "@theia/core": "1.78.0"
+    "@theia/core": "1.78.0",
+    "qrcode": "1.5.4"
   },
   "devDependencies": {
-    "typescript": "~5.9.3"
+    "typescript": "~5.9.3",
+    "@types/qrcode": "1.5.6"
   },
   "theiaExtensions": [
     {
@@ -19,14 +21,24 @@
       "backend": "lib/node/server-backend-module"
     }
   ],
-  "keywords": ["theia-extension"],
-  "files": ["lib", "src"],
-  "scripts": { "build": "tsc -b" },
+  "keywords": [
+    "theia-extension"
+  ],
+  "files": [
+    "lib",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsc -b"
+  },
   "exports": {
     "./package.json": "./package.json",
     "./lib/*.js": "./lib/*.js",
     "./lib/*": "./lib/*.js",
     "./*": "./*"
   },
-  "repository": { "type": "git", "url": "git+https://github.com/oggamaa/kodehavn.git" }
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oggamaa/kodehavn.git"
+  }
 }

@@ -3,10 +3,14 @@ import { join } from 'node:path';
 import { PublicUser, Role } from '../common/auth-protocol.js';
 import { readJson, writeJson } from './json-file.js';
 import { hashPassword, verifyPassword } from './passwords.js';
+import { hashRecoveryCode, matchStep } from './totp.js';
 
-interface StoredUser extends PublicUser {
+interface StoredUser extends Omit<PublicUser, 'twoFactor'> {
     passwordHash: string;
     passwordChanged: number;
+    totpSecret?: string;
+    totpLastStep?: number;
+    recoveryCodes?: string[];
 }
 
 export class UserStore {
@@ -92,8 +96,56 @@ export class UserStore {
         return user;
     }
 
-    protected toPublic({ id, username, role, created }: StoredUser): PublicUser {
-        return { id, username, role, created };
+    protected toPublic({ id, username, role, created, totpSecret }: StoredUser): PublicUser {
+        return { id, username, role, created, twoFactor: !!totpSecret };
+    }
+
+    async enableTwoFactor(id: string, secret: string, step: number, recoveryCodes: string[]): Promise<void> {
+        const user = this.require(id);
+        user.totpSecret = secret;
+        user.totpLastStep = step;
+        user.recoveryCodes = recoveryCodes.map(hashRecoveryCode);
+        await this.save();
+    }
+
+    async disableTwoFactor(id: string): Promise<void> {
+        const user = this.require(id);
+        delete user.totpSecret;
+        delete user.totpLastStep;
+        delete user.recoveryCodes;
+        await this.save();
+    }
+
+    async verifySecondFactor(id: string, code: string): Promise<'code' | 'recovery' | undefined> {
+        const user = this.require(id);
+        if (!user.totpSecret) {
+            return undefined;
+        }
+        const step = matchStep(user.totpSecret, code);
+        if (step !== undefined) {
+            if (user.totpLastStep !== undefined && step <= user.totpLastStep) {
+                return undefined;
+            }
+            user.totpLastStep = step;
+            await this.save();
+            return 'code';
+        }
+        const hash = hashRecoveryCode(code);
+        if (/[a-z]/i.test(code) && user.recoveryCodes?.includes(hash)) {
+            user.recoveryCodes = user.recoveryCodes.filter(h => h !== hash);
+            await this.save();
+            return 'recovery';
+        }
+        return undefined;
+    }
+
+    async replaceRecoveryCodes(id: string, codes: string[]): Promise<void> {
+        this.require(id).recoveryCodes = codes.map(hashRecoveryCode);
+        await this.save();
+    }
+
+    recoveryCodesLeft(id: string): number {
+        return this.require(id).recoveryCodes?.length ?? 0;
     }
 
     protected save(): Promise<void> {

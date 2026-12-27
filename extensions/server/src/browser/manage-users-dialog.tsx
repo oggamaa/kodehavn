@@ -53,11 +53,16 @@ export class ManageUsersDialog extends ReactDialog<void> {
                 {this.users.map(user => <li key={user.id}>
                     <i className={codicon(user.role === 'admin' ? 'shield' : 'account')} aria-hidden='true' />
                     <span className='kh-user-name'>{user.username}{user.id === this.me.id ? ' (you)' : ''}</span>
+                    {user.twoFactor && <span className='kh-badge' title='Two-factor sign-in is on'>2FA</span>}
                     <select className='theia-select' aria-label={`Role of ${user.username}`} value={user.role} disabled={user.id === this.me.id}
                         onChange={e => this.run(() => authClient.setRole(user.id, e.target.value as Role), `${user.username} is now ${e.target.value === 'admin' ? 'an admin' : 'a member'}.`)}>
                         <option value='member'>Member</option>
                         <option value='admin'>Admin</option>
                     </select>
+                    <button type='button' className='kh-icon-button' title='Turn off two-factor sign-in' aria-label={`Turn off two-factor sign-in for ${user.username}`}
+                        disabled={user.id === this.me.id || !user.twoFactor} onClick={() => this.resetTwoFactor(user)}>
+                        <i className={codicon('unlock')} aria-hidden='true' />
+                    </button>
                     <button type='button' className='kh-icon-button' title='Set new password' aria-label={`Set a new password for ${user.username}`}
                         disabled={user.id === this.me.id} onClick={() => this.reset(user)}>
                         <i className={codicon('key')} aria-hidden='true' />
@@ -111,6 +116,17 @@ export class ManageUsersDialog extends ReactDialog<void> {
         }).open();
         if (password) {
             await this.run(() => authClient.resetPassword(user.id, password), `New password set. ${user.username} was signed out everywhere.`);
+        }
+    }
+
+    protected async resetTwoFactor(user: PublicUser): Promise<void> {
+        const confirmed = await new ConfirmDialog({
+            title: `Turn off two-factor sign-in for ${user.username}?`,
+            msg: `Use this when ${user.username} lost their phone and recovery codes. They are signed out and can sign in with their password only, then turn it on again.`,
+            ok: 'Turn Off'
+        }).open();
+        if (confirmed) {
+            await this.run(() => authClient.resetTwoFactor(user.id), `Two-factor sign-in is off for ${user.username}.`);
         }
     }
 

@@ -1,0 +1,59 @@
+name: Docker
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish the image to GitHub Packages"
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      publish:
+        type: boolean
+        default: false
+  push:
+    branches: ["build/docker"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - name: Build image
+        run: docker build -t kodehavn:test .
+      - name: Test sign-in in the container
+        run: |
+          docker run -d --name kh -p 3000:3000 kodehavn:test
+          for i in $(seq 1 90); do curl -fsS -o /dev/null http://127.0.0.1:3000/login 2>/dev/null && break; sleep 2; done
+          code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+          test "$(code http://127.0.0.1:3000/setup)" = 200
+          test "$(code -H 'accept: text/html' http://127.0.0.1:3000/)" = 302
+          test "$(code http://127.0.0.1:3000/bundle.js)" = 401
+          token=$(docker logs kh 2>&1 | grep -o 'setup?token=[A-Za-z0-9_-]*' | head -1 | cut -d= -f2)
+          test -n "$token"
+          curl -fsS -c jar -H 'content-type: application/json' -H 'origin: http://127.0.0.1:3000' \
+            -d "{\"token\":\"$token\",\"username\":\"ci\",\"password\":\"ci-password-123\"}" http://127.0.0.1:3000/kodehavn/auth/setup
+          test "$(code -b jar http://127.0.0.1:3000/bundle.js)" = 200
+          docker exec kh id -u | grep -qx 1000
+          docker exec kh git --version
+      - name: Container log
+        if: failure()
+        run: docker logs kh
+      - name: Publish
+        if: inputs.publish
+        run: |
+          version=$(node -p "require('./applications/browser/package.json').version")
+          image=ghcr.io/${GITHUB_REPOSITORY,,}
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for tag in "$version" latest; do
+            docker tag kodehavn:test "$image:$tag"
+            docker push "$image:$tag"
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -11,3 +11,14 @@
 .kh-add-user { display: grid; grid-template-columns: 1fr 1.3fr auto auto; gap: 6px; align-items: center; }
 .kh-add-user input, .kh-add-user select, .kh-add-user .theia-button { margin: 0; min-width: 0; }
 @media (max-width: 560px) { .kh-add-user { grid-template-columns: 1fr 1fr; } }
+.kh-qr { display: grid; place-items: center; padding: 8px 0; }
+.kh-qr img, .kh-qr-placeholder { width: 176px; height: 176px; border-radius: 10px; background: #fff; display: block; }
+.lm-Widget.dialogOverlay .dialogContent .kh-form p.kh-secret { font-size: 12px; overflow-wrap: anywhere; }
+.kh-form code { font-family: var(--theia-code-font-family); font-size: 12px; padding: 1px 4px; border-radius: 4px; background: var(--theia-textCodeBlock-background); }
+.kh-codes { columns: 2; margin: 4px 0; padding-left: 22px; line-height: 1.9; }
+.kh-codes code { font-size: 13px; letter-spacing: .04em; }
+.kh-row { display: flex; gap: 8px; }
+.kh-row .theia-button { margin: 0; }
+.kh-row .codicon { vertical-align: -2px; margin-right: 4px; }
+.kh-check { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-weight: 600; cursor: pointer; }
+.kh-badge { font-size: 10px; font-weight: 700; letter-spacing: .05em; padding: 1px 6px; border-radius: 999px; color: #1a0d06; background: #8fd694; }

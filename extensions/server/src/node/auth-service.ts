@@ -19,6 +19,8 @@ export class AuthService {
     readonly perAddress = new RateLimiter(20);
     protected setupToken: string | undefined;
     protected readonly sockets = new Map<string, Set<Socket>>();
+    protected readonly challenges = new Map<string, { userId: string, expires: number, attempts: number }>();
+    protected readonly pendingSecrets = new Map<string, { secret: string, expires: number }>();
 
     constructor(directory: string) {
         this.users = new UserStore(directory);
@@ -47,6 +49,50 @@ export class AuthService {
 
     finishSetup(): void {
         this.setupToken = undefined;
+    }
+
+    createChallenge(userId: string): string {
+        const now = Date.now();
+        for (const [key, value] of this.challenges) {
+            if (value.expires < now) {
+                this.challenges.delete(key);
+            }
+        }
+        const token = randomBytes(32).toString('base64url');
+        this.challenges.set(token, { userId, expires: now + 5 * 60_000, attempts: 0 });
+        return token;
+    }
+
+    challenge(token: unknown): { userId: string, attempts: number } | undefined {
+        const entry = typeof token === 'string' ? this.challenges.get(token) : undefined;
+        if (!entry || entry.expires < Date.now()) {
+            return undefined;
+        }
+        return entry;
+    }
+
+    failChallenge(token: string): void {
+        const entry = this.challenges.get(token);
+        if (entry && ++entry.attempts >= 5) {
+            this.challenges.delete(token);
+        }
+    }
+
+    endChallenge(token: string): void {
+        this.challenges.delete(token);
+    }
+
+    setPendingSecret(userId: string, secret: string): void {
+        this.pendingSecrets.set(userId, { secret, expires: Date.now() + 10 * 60_000 });
+    }
+
+    pendingSecret(userId: string): string | undefined {
+        const entry = this.pendingSecrets.get(userId);
+        return entry && entry.expires > Date.now() ? entry.secret : undefined;
+    }
+
+    clearPendingSecret(userId: string): void {
+        this.pendingSecrets.delete(userId);
     }
 
     identify(request: IncomingMessage): SignedIn | undefined {

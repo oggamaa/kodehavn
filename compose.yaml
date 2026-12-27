@@ -1,0 +1,14 @@
+services:
+  kodehavn:
+    image: ghcr.io/oggamaa/kodehavn:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      KODEHAVN_PUBLIC_URL: https://code.example.com
+    volumes:
+      - kodehavn-home:/home/kodehavn
+      - ./projects:/workspace
+
+volumes:
+  kodehavn-home:

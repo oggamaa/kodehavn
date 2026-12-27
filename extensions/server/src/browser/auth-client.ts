@@ -32,5 +32,10 @@ export const authClient = {
     addUser: (username: string, password: string, role: Role) => call<{ user: PublicUser }>('POST', '/users', { username, password, role }),
     removeUser: (id: string) => call('DELETE', `/users/${id}`),
     resetPassword: (id: string, password: string) => call('POST', `/users/${id}/password`, { password }),
-    setRole: (id: string, role: Role) => call('POST', `/users/${id}/role`, { role })
+    setRole: (id: string, role: Role) => call('POST', `/users/${id}/role`, { role }),
+    resetTwoFactor: (id: string) => call('POST', `/users/${id}/2fa`),
+    startTwoFactor: () => call<{ secret: string, qr: string }>('POST', '/2fa/start'),
+    enableTwoFactor: (code: string) => call<{ recoveryCodes: string[] }>('POST', '/2fa/enable', { code }).then(r => r.recoveryCodes),
+    disableTwoFactor: (password: string) => call('POST', '/2fa/disable', { password }),
+    newRecoveryCodes: (password: string) => call<{ recoveryCodes: string[] }>('POST', '/2fa/recovery-codes', { password }).then(r => r.recoveryCodes)
 };

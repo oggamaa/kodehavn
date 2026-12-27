@@ -34,6 +34,8 @@ button:disabled{opacity:.6;cursor:default}
 .error{display:none;margin:0 0 16px;padding:10px 12px;border-radius:10px;color:#ffd7d7;background:rgba(255,95,95,.14);border:1px solid rgba(255,120,120,.35)}
 .warning{margin:0 0 20px;padding:10px 12px;border-radius:10px;color:#ffe3b0;background:rgba(242,197,114,.12);border:1px solid rgba(242,197,114,.35);font-size:13px}
 .hint{margin:-10px 0 16px;font-size:12px}
+a{color:#ff9a70}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -44,11 +46,18 @@ button:disabled{opacity:.6;cursor:default}
 ${options.insecure ? '<div class="warning" role="note">This connection is not encrypted. Anyone on the network can read the password. Put Kodehavn behind HTTPS before you use it over the internet.</div>' : ''}
 <form id="form" method="post" action="/login" novalidate>
 <div class="error" id="error" role="alert"></div>
+<div id="credentials">
 <label for="username">Username</label>
 <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="32" autofocus>
 <label for="password">Password</label>
 <input id="password" name="password" type="password" autocomplete="${setup ? 'new-password' : 'current-password'}" required maxlength="200">
 ${setup ? '<p class="hint">At least 10 characters.</p><label for="confirm">Repeat password</label><input id="confirm" type="password" autocomplete="new-password" required maxlength="200">' : ''}
+</div>
+${setup ? '' : `<div id="code-step" hidden>
+<label for="code" id="code-label">Code from your authenticator app</label>
+<input id="code" autocomplete="one-time-code" inputmode="numeric" maxlength="32" spellcheck="false" autocapitalize="none">
+<p class="hint"><a href="#" id="toggle-recovery">Lost your phone? Use a recovery code.</a></p>
+</div>`}
 <button id="submit" type="submit">${setup ? 'Create Account and Sign In' : 'Sign In'}</button>
 </form>
 </main>
@@ -56,26 +65,69 @@ ${setup ? '<p class="hint">At least 10 characters.</p><label for="confirm">Repea
 const form = document.getElementById('form');
 const error = document.getElementById('error');
 const submit = document.getElementById('submit');
+let challenge;
 const show = message => { error.textContent = message; error.style.display = 'block'; };
+const done = () => {
+    const next = new URLSearchParams(location.search).get('next') || '/';
+    location.replace(next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\\\') ? next : '/');
+};
+const post = async (path, body) => {
+    const response = await fetch('/kodehavn/auth/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        throw new Error(result.error || 'Something went wrong. Try again.');
+    }
+    return result;
+};
+${setup ? '' : `const codeStep = document.getElementById('code-step');
+const code = document.getElementById('code');
+const toggle = document.getElementById('toggle-recovery');
+let recovery = false;
+toggle.addEventListener('click', event => {
+    event.preventDefault();
+    recovery = !recovery;
+    code.value = '';
+    code.inputMode = recovery ? 'text' : 'numeric';
+    document.getElementById('code-label').textContent = recovery ? 'Recovery code' : 'Code from your authenticator app';
+    toggle.textContent = recovery ? 'Use the code from your app instead.' : 'Lost your phone? Use a recovery code.';
+    code.focus();
+});`}
 form.addEventListener('submit', async event => {
     event.preventDefault();
     error.style.display = 'none';
-    const body = { username: form.username.value, password: form.password.value };
-    ${setup ? `if (form.password.value !== document.getElementById('confirm').value) { show('The passwords do not match.'); return; }
-    body.token = ${JSON.stringify(options.setupToken ?? '')};` : ''}
     submit.disabled = true;
     try {
-        const response = await fetch('/kodehavn/auth/${setup ? 'setup' : 'login'}', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok) {
-            show(result.error || 'Something went wrong. Try again.');
-            submit.disabled = false;
+        ${setup ? `if (form.password.value !== document.getElementById('confirm').value) { throw new Error('The passwords do not match.'); }
+        await post('setup', { token: ${JSON.stringify(options.setupToken ?? '')}, username: form.username.value, password: form.password.value });
+        done();` : `if (challenge) {
+            const result = await post('login/code', { challenge, code: code.value });
+            if (result.recoveryCodesLeft !== undefined) {
+                alert('You used a recovery code. ' + result.recoveryCodesLeft + ' are left. Create new ones in the account menu if you are running low.');
+            }
+            done();
             return;
         }
-        const next = new URLSearchParams(location.search).get('next') || '/';
-        location.replace(next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\\\') ? next : '/');
-    } catch {
-        show('Could not reach the server. Check your connection and try again.');
+        const result = await post('login', { username: form.username.value, password: form.password.value });
+        if (result.needsCode) {
+            challenge = result.challenge;
+            document.getElementById('credentials').hidden = true;
+            codeStep.hidden = false;
+            submit.textContent = 'Verify';
+            submit.disabled = false;
+            code.focus();
+            return;
+        }
+        done();`}
+    } catch (failure) {
+        const message = failure instanceof TypeError ? 'Could not reach the server. Check your connection and try again.' : failure.message;
+        if (challenge && /expired|again/.test(message) && /username/.test(message)) {
+            challenge = undefined;
+            document.getElementById('credentials').hidden = false;
+            codeStep.hidden = true;
+            submit.textContent = 'Sign In';
+            form.password.value = '';
+        }
+        show(message);
         submit.disabled = false;
     }
 });

@@ -7,6 +7,7 @@ import { PublicUser } from '../common/auth-protocol.js';
 import { authClient } from './auth-client.js';
 import { ChangePasswordDialog } from './change-password-dialog.js';
 import { ManageUsersDialog } from './manage-users-dialog.js';
+import { PasswordPromptDialog, RecoveryCodesDialog, TwoFactorSetupDialog } from './two-factor-dialog.js';
 
 const category = 'Kodehavn';
 export const ACCOUNT: Command = { id: 'kodehavn.account.menu', category, label: 'Account…' };
@@ -48,8 +49,8 @@ export class AccountContribution implements FrontendApplicationContribution, Com
             return;
         }
         this.statusBar.setElement('kodehavn-account', {
-            text: `$(account) ${this.user.username}`,
-            tooltip: this.user.role === 'admin' ? 'Signed in as admin' : 'Signed in',
+            text: `$(${this.user.twoFactor ? 'shield' : 'account'}) ${this.user.username}`,
+            tooltip: `${this.user.role === 'admin' ? 'Signed in as admin' : 'Signed in'}${this.user.twoFactor ? ', with two-factor sign-in' : ''}`,
             alignment: StatusBarAlignment.RIGHT,
             priority: 9_000,
             command: ACCOUNT.id
@@ -69,6 +70,9 @@ export class AccountContribution implements FrontendApplicationContribution, Com
     protected async openMenu(): Promise<void> {
         const items = [
             { label: 'Change Password…', run: () => this.changePassword() },
+            ...(this.user?.twoFactor
+                ? [{ label: 'New Recovery Codes…', run: () => this.newRecoveryCodes() }, { label: 'Turn Off Two-Factor Sign-In…', run: () => this.disableTwoFactor() }]
+                : [{ label: 'Turn On Two-Factor Sign-In…', description: 'Recommended', run: () => this.enableTwoFactor() }]),
             ...(this.user?.role === 'admin' ? [{ label: 'Manage Users…', run: () => this.manageUsers() }] : []),
             { label: 'Sign Out', run: () => this.signOut() }
         ];
@@ -79,6 +83,33 @@ export class AccountContribution implements FrontendApplicationContribution, Com
     protected async changePassword(): Promise<void> {
         if (await new ChangePasswordDialog().open()) {
             this.messages.info('Your password was changed. Other devices were signed out.');
+        }
+    }
+
+    protected async enableTwoFactor(): Promise<void> {
+        if (this.user && await new TwoFactorSetupDialog(this.user.username).open()) {
+            await this.refresh();
+            this.messages.info('Two-factor sign-in is on. Kodehavn will ask for a code the next time you sign in.');
+        }
+    }
+
+    protected async disableTwoFactor(): Promise<void> {
+        const done = await new PasswordPromptDialog('Turn Off Two-Factor Sign-In',
+            'Your account will be protected by your password only. Enter it to confirm.', 'Turn Off',
+            password => authClient.disableTwoFactor(password).then(() => undefined)).open();
+        if (done) {
+            await this.refresh();
+            this.messages.info('Two-factor sign-in is off.');
+        }
+    }
+
+    protected async newRecoveryCodes(): Promise<void> {
+        let codes: string[] = [];
+        const done = await new PasswordPromptDialog('New Recovery Codes',
+            'This replaces your current recovery codes. Enter your password to continue.', 'Create Codes',
+            async password => { codes = await authClient.newRecoveryCodes(password); }).open();
+        if (done && codes.length && this.user) {
+            await new RecoveryCodesDialog(codes, this.user.username).open();
         }
     }
 
