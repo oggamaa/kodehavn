@@ -199,7 +199,7 @@ if [ -n "$domain" ] || [ "$local_only" = 1 ]; then
 else
     listen="0.0.0.0"
 fi
-server_ip="$(hostname -I 2>/dev/null | awk '{print $1}')"
+server_ip="$(hostname -I 2>/dev/null | awk '{print $1}' || true)"
 if [ -n "$domain" ]; then
     public_url="https://$domain"
 elif [ "$local_only" = 1 ]; then
@@ -273,7 +273,7 @@ $domain {
         systemctl enable caddy >/dev/null 2>&1
         systemctl reload caddy 2>/dev/null || systemctl restart caddy
         info "Caddy serves https://$domain and requests the certificate on the first visit."
-        resolved="$(getent ahostsv4 "$domain" 2>/dev/null | awk 'NR==1 {print $1}')"
+        resolved="$(getent ahostsv4 "$domain" 2>/dev/null | awk 'NR==1 {print $1}' || true)"
         if [ -n "$server_ip" ] && [ -n "$resolved" ] && ! hostname -I | tr ' ' '\n' | grep -qx "$resolved"; then
             warn "$domain points to $resolved, which is not an address of this server. HTTPS works once the DNS record is correct."
         elif [ -z "$resolved" ]; then
