@@ -1,6 +1,6 @@
 {
   "private": true,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "license": "Apache-2.0",
   "author": "Kodehavn contributors",
   "homepage": "https://github.com/oggamaa/kodehavn",
@@ -15,7 +15,7 @@
     "typescript": "~5.9.3"
   },
   "scripts": {
-    "build:extensions": "yarn --cwd extensions/product build",
+    "build:extensions": "yarn --cwd extensions/product build && yarn --cwd extensions/server build",
     "download:plugins": "theia download:plugins --rate-limit=15 --parallel=false",
     "browser": "yarn --cwd applications/browser",
     "electron": "yarn --cwd applications/electron",

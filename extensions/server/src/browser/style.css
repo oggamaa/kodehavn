@@ -1,0 +1,13 @@
+.kh-account-dialog .dialogBlock { width: min(460px, 94vw); }
+.kh-users-dialog .dialogBlock { width: min(640px, 94vw); }
+.lm-Widget.dialogOverlay .dialogContent .kh-form p.kh-error { color: var(--theia-errorForeground); }
+.lm-Widget.dialogOverlay .dialogContent .kh-form p.kh-success { color: #8fd694; }
+.kh-users-note .codicon { color: #f2c572; vertical-align: -2px; }
+.kh-users { list-style: none; margin: 4px 0 12px; padding: 0; display: grid; gap: 4px; max-height: 260px; overflow-y: auto; }
+.kh-users li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: var(--theia-editorWidget-background); }
+.kh-users li > .codicon { color: #ff7a45; }
+.kh-user-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kh-users select { margin: 0; width: auto; }
+.kh-add-user { display: grid; grid-template-columns: 1fr 1.3fr auto auto; gap: 6px; align-items: center; }
+.kh-add-user input, .kh-add-user select, .kh-add-user .theia-button { margin: 0; min-width: 0; }
+@media (max-width: 560px) { .kh-add-user { grid-template-columns: 1fr 1fr; } }

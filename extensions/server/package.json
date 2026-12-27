@@ -1,0 +1,32 @@
+{
+  "private": true,
+  "version": "0.5.0",
+  "license": "Apache-2.0",
+  "author": "Kodehavn contributors",
+  "homepage": "https://github.com/oggamaa/kodehavn",
+  "name": "kodehavn-server-ext",
+  "description": "Kodehavn server version: sign-in, sessions and user accounts",
+  "type": "module",
+  "dependencies": {
+    "@theia/core": "1.78.0"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3"
+  },
+  "theiaExtensions": [
+    {
+      "frontend": "lib/browser/server-frontend-module",
+      "backend": "lib/node/server-backend-module"
+    }
+  ],
+  "keywords": ["theia-extension"],
+  "files": ["lib", "src"],
+  "scripts": { "build": "tsc -b" },
+  "exports": {
+    "./package.json": "./package.json",
+    "./lib/*.js": "./lib/*.js",
+    "./lib/*": "./lib/*.js",
+    "./*": "./*"
+  },
+  "repository": { "type": "git", "url": "git+https://github.com/oggamaa/kodehavn.git" }
+}

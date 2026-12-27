@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- The server version now requires signing in. Pages, files, the terminal and the live connection are only available to signed-in users.
+- On first start, the server prints a one-time setup link to create the admin account. There are no default passwords.
+- Admins add, remove and promote users, and set new passwords. Removed users are signed out immediately.
+- Everyone can change their password from the account menu in the status bar. Changing it signs out all other devices.
+- After 5 failed sign-ins, the account is locked for 15 minutes on that address. Passwords are stored as scrypt hashes.
+
 ## 0.4.0
 
 - **Connect an AI** sets up OpenAI, Claude, Gemini or Ollama in one dialog: paste a key or enter your Ollama address, check the connection, pick a model, and start chatting.

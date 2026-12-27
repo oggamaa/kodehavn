@@ -47,7 +47,8 @@ The files are not signed yet, so Windows and macOS show a warning when you open 
 - [ ] SSH and SFTP, with an encrypted vault that the AI cannot read
 - [ ] AI deployment with approval, automatic backup and rollback
 - [ ] Runbooks, staging and DNS setup
-- [ ] Server version with login and two-factor authentication
+- [x] Server version with sign-in and user accounts
+- [ ] Two-factor authentication
 - [ ] Teams, roles and cost limits per workspace
 - [ ] Phone and tablet access
 
@@ -68,8 +69,31 @@ yarn download:plugins
 | Desktop | `yarn electron build` | `yarn electron start` |
 | Server | `yarn browser build` | `yarn browser start`, then open http://127.0.0.1:3000 |
 
+## Run the server version
+
+The server version lets you open your workspaces from any browser. Build it as shown above, then start it:
+
+```bash
+yarn browser start
+```
+
+The first start prints a one-time link in the log. Open it to create the admin account. Admins add more users under the account menu in the status bar.
+
+To reach Kodehavn from other devices, put it behind a web server with HTTPS, for example [Caddy](https://caddyserver.com):
+
+```
+code.example.com {
+    reverse_proxy 127.0.0.1:3000
+}
+```
+
+| Variable | Purpose |
+|---|---|
+| `KODEHAVN_PUBLIC_URL` | Address used in the setup link, such as `https://code.example.com` |
+| `KODEHAVN_DATA_DIR` | Where accounts and sessions are stored. Default: `~/.kodehavn/server` |
+
 > [!CAUTION]
-> The server version has no login yet. Anyone who can reach it gets a terminal on that machine. Keep it on `127.0.0.1`.
+> Every account can use the terminal and all files on the server, with the rights of the user that runs Kodehavn. Only give accounts to people you trust, and never run Kodehavn as root.
 
 ## Project layout
 
@@ -78,10 +102,11 @@ yarn download:plugins
 | `extensions/product` | Kodehavn's own code, shared by both versions |
 | `applications/electron` | Desktop version |
 | `applications/browser` | Server version |
+| `extensions/server` | Sign-in and accounts, only in the server version |
 
 ## Releasing a version
 
-1. Raise `version` in all four `package.json` files, and the `kodehavn-product-ext` version in both applications.
+1. Raise `version` in every `package.json`, and the `kodehavn-product-ext` version in both applications.
 2. Describe the changes in [CHANGELOG.md](CHANGELOG.md). That text becomes the release notes.
 3. Commit to `main`, open **Actions > Build > Run workflow**, tick **Publish this version as a release** and run it.
 
