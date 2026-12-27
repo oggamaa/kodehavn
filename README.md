@@ -31,7 +31,7 @@ The files are not signed yet, so Windows and macOS show a warning when you open 
 **Included today**
 
 - **Workspaces:** give them a name, add one or more project folders, and find your files open where you left them
-- **AI chat:** works with Claude, OpenAI, Gemini and local models through Ollama
+- **AI chat:** connect Claude, OpenAI, Gemini or a local Ollama model in one step, then chat and code with it
 - **Coding tools:** Git, terminal, search and debugging
 - **Extensions:** install VS Code extensions from [Open VSX](https://open-vsx.org)
 - **Updates:** new versions download in the background and install when you restart

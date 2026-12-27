@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- **Connect an AI** sets up OpenAI, Claude, Gemini or Ollama in one dialog: paste a key or enter your Ollama address, check the connection, pick a model, and start chatting.
+- Kodehavn recommends a model, uses it everywhere in the chat and picks the Coder agent as the default, so you can write without naming an agent first.
+- Clear messages when a key is rejected, an account has no credit left or Ollama cannot be reached.
+- Checking for updates no longer reports an error when no release has been published yet.
+
 ## 0.3.1
 
 - First public release, with downloads for Windows, macOS and Linux.

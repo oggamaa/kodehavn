@@ -9,7 +9,7 @@ import { KodehavnWorkspace, WorkspaceStore } from './workspaces/workspace-store.
 const actions = [
     { icon: 'folder-opened', title: 'Open Folder', detail: 'Work in a folder without creating a workspace', command: 'workspace:openWorkspace' },
     { icon: 'repo-clone', title: 'Clone from GitHub', detail: 'Copy a repository to this computer', command: 'git.clone' },
-    { icon: 'key', title: 'Connect an AI', detail: 'Set up Claude, OpenAI, Gemini or Ollama', command: 'ai-chat-ui.show-settings' },
+    { icon: 'key', title: 'Connect an AI', detail: 'Set up Claude, OpenAI, Gemini or Ollama', command: 'kodehavn.ai.connect' },
     { icon: 'compass', title: 'Take the Tour', detail: 'See where everything is in two minutes', command: START_TOUR.id }
 ];
 

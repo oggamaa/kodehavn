@@ -106,8 +106,9 @@ export class UpdaterService implements Updater, ElectronMainApplicationContribut
                     this.download();
                 }
             }
-        } catch {
-            this.setState({ phase: 'failed' });
+        } catch (error) {
+            const nothingPublished = /\b404\b|No published versions|Cannot find latest/i.test(String(error));
+            this.setState({ phase: nothingPublished ? 'none' : 'failed' });
         }
         return this.state;
     }

@@ -46,7 +46,7 @@ export const onboardingSteps: OnboardingStep[] = [
         title: 'You are ready',
         text: 'Connect an AI first, then create a workspace. You can repeat this tour from the Help menu.',
         actions: [
-            { label: 'Connect an AI', command: 'ai-chat-ui.show-settings' },
+            { label: 'Connect an AI', command: 'kodehavn.ai.connect' },
             { label: 'Create a Workspace', command: 'kodehavn.workspace.new' }
         ]
     }

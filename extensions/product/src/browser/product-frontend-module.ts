@@ -2,12 +2,14 @@ import '../../src/browser/style/index.css';
 
 import { ChatWelcomeMessageProvider } from '@theia/ai-chat-ui/lib/browser/chat-tree-view';
 import { ChatSessionsWelcomeMessageProvider } from '@theia/ai-ide/lib/browser/chat-sessions-welcome-message-provider';
-import { FrontendApplicationContribution, WidgetFactory } from '@theia/core/lib/browser';
+import { FrontendApplicationContribution, RemoteConnectionProvider, ServiceConnectionProvider, WidgetFactory } from '@theia/core/lib/browser';
 import { CommandContribution } from '@theia/core/lib/common/command';
 import { MenuContribution } from '@theia/core/lib/common/menu';
 import { PreferenceContribution } from '@theia/core/lib/common/preferences';
 import { ContainerModule } from '@theia/core/shared/inversify';
 import { GettingStartedWidget } from '@theia/getting-started/lib/browser/getting-started-widget';
+import { AI_PROBE_PATH, AiProbe } from '../common/ai-probe-protocol.js';
+import { ConnectAiContribution } from './ai/connect-ai-contribution.js';
 import { KodehavnChatWelcome } from './kodehavn-chat-welcome.js';
 import { KodehavnWelcomeWidget } from './kodehavn-welcome-widget.js';
 import { OnboardingContribution } from './onboarding/onboarding-contribution.js';
@@ -25,6 +27,12 @@ export default new ContainerModule((bind, unbind) => {
 
     bind(KodehavnThemeContribution).toSelf().inSingletonScope();
     bind(FrontendApplicationContribution).toService(KodehavnThemeContribution);
+
+    bind(AiProbe).toDynamicValue(({ container }) =>
+        container.get<ServiceConnectionProvider>(RemoteConnectionProvider).createProxy<AiProbe>(AI_PROBE_PATH)
+    ).inSingletonScope();
+    bind(ConnectAiContribution).toSelf().inSingletonScope();
+    bind(CommandContribution).toService(ConnectAiContribution);
 
     bind(WorkspaceStore).toSelf().inSingletonScope();
     bind(PreferenceContribution).toConstantValue({ schema: onboardingPreferences });

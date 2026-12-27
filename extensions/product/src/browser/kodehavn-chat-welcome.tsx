@@ -11,7 +11,7 @@ export class KodehavnChatWelcome extends IdeChatWelcomeMessageProvider {
         return <div className='theia-WelcomeMessage kh-chat-setup' key='setup-state'>
             <h2>No AI connected yet</h2>
             <p>Add an API key for Claude, OpenAI or Gemini, or connect a local model through Ollama.</p>
-            <button type='button' className='theia-button main' onClick={() => this.commandRegistry.executeCommand('ai-chat-ui.show-settings')}>
+            <button type='button' className='theia-button main' onClick={() => this.commandRegistry.executeCommand('kodehavn.ai.connect')}>
                 Connect an AI
             </button>
         </div>;
