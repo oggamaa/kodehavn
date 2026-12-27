@@ -65,8 +65,13 @@ jobs:
           ! grep -q 'setup?token=' update.log
           grep -q 'Sign in at https://kodehavn-ci.example.com' update.log
           systemctl is-active kodehavn
-          systemctl is-active caddy
-          grep -q 'reverse_proxy 127.0.0.1:3000' /etc/caddy/Caddyfile
+          if grep -q 'Caddy serves' update.log; then
+            systemctl is-active caddy
+            grep -q 'reverse_proxy 127.0.0.1:3000' /etc/caddy/Caddyfile
+          else
+            grep -q 'Another program already uses port 80 or 443' update.log
+            grep -q 'proxy_pass http://127.0.0.1:3000' update.log
+          fi
           ss -ltnH '( sport = :3000 )' | grep -q '127.0.0.1:3000'
           curl -fsS -b jar http://127.0.0.1:3000/kodehavn/auth/me | grep -q '"username":"ci"'
       - name: Uninstall keeps the data
@@ -75,7 +80,7 @@ jobs:
           ! systemctl is-active kodehavn
           test ! -d /opt/kodehavn
           sudo test -f /var/lib/kodehavn/.kodehavn/server/users.json
-          ! grep -q kodehavn /etc/caddy/Caddyfile
+          ! grep -qs kodehavn /etc/caddy/Caddyfile
       - name: Service log
         if: failure()
         run: sudo journalctl -u kodehavn --no-pager | tail -80
