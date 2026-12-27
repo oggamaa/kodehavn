@@ -39,7 +39,7 @@ jobs:
         run: |
           sudo bash install.sh --archive "$PACKAGE" --yes | tee install.log
           systemctl is-active kodehavn
-          test "$(ps -o user= -C node | sort -u)" = kodehavn
+          test "$(ps -o user= -p "$(systemctl show -p MainPID --value kodehavn)" | tr -d " ")" = kodehavn
           token=$(grep -oE 'setup\?token=[A-Za-z0-9_-]+' install.log | tail -1 | cut -d= -f2)
           test -n "$token"
           echo "TOKEN=$token" >> "$GITHUB_ENV"
